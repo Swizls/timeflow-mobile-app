@@ -11,7 +11,7 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'FabroTimer',
       theme: ThemeData(
         colorScheme: ColorScheme.dark(brightness: Brightness.dark),
       ),
@@ -42,10 +42,11 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        centerTitle: true,
         title: Text(widget.title),
       ),
-      body: Center(
+      body: Container(
+        alignment: Alignment.bottomCenter,
         child: TaskInput()
       ),
     );
