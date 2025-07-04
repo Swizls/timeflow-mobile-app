@@ -25,11 +25,11 @@ class _TimerButtonState extends State<TimerButton>{
 
   void onButtonPress(){
     if(widget.controller.isTimerStarted) {
-      widget.controller.endCountTime();
+      widget.controller.stopTimer();
       _buttonIcon = Icon(Icons.play_arrow);
     }
     else {
-      widget.controller.startCountTime();
+      widget.controller.startTimer();
       _buttonIcon = Icon(Icons.pause);
     }
 

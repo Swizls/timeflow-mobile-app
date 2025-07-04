@@ -3,11 +3,13 @@ import 'package:fabro_timer/widgets/TimerButton.dart';
 import 'package:flutter/material.dart';
 
 class TaskInput extends StatelessWidget{
-  const TaskInput({super.key});
+  final TimerController _controller;
 
   Color get backgroundColor => Color.fromRGBO(40, 40, 40, 0.5);
   EdgeInsets get outerPadding => EdgeInsets.all(50);
   EdgeInsets get innerPadding => EdgeInsets.all(40);
+
+  const TaskInput({super.key, required TimerController controller}) : _controller = controller;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +41,7 @@ class TaskInput extends StatelessWidget{
                     ),
                   ),
                   SizedBox(width: 20,),
-                  TimerButton(controller: TimerController(),),
+                  TimerButton(controller: _controller,),
                 ]),
             )
           )
