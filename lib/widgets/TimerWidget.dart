@@ -13,7 +13,7 @@ class TimerWidget extends StatefulWidget{
 }
 
 class _TimerWidgetState extends State<TimerWidget>{
-  final TextStyle style = TextStyle(fontSize: 120);
+  final TextStyle style = TextStyle(fontSize: 60);
 
   int _seconds = 0;
   int _minutes = 0;

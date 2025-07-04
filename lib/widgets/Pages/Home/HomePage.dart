@@ -11,25 +11,23 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var controller = TimerController();
-    var timerWidget = TimerWidget(controller: controller,);
+    var timerWidget = TimerWidget(controller: controller);
     var taskInputWidget = TaskInput(controller: controller);
 
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        title: Text(title),
-      ),
+      appBar: AppBar(centerTitle: true, title: Text(title)),
       body: Container(
-          alignment: Alignment.center,
-          child: SizedBox(
-              height: double.infinity,
-              child:  Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(flex: 3, child: timerWidget,),
-                  Expanded(flex: 1, child: taskInputWidget,)
-                ],)
-          )
+        alignment: Alignment.center,
+        child: SizedBox(
+          height: double.infinity,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(flex: 3, child: timerWidget),
+              Expanded(flex: 1, child: taskInputWidget),
+            ],
+          ),
+        ),
       ),
     );
   }
