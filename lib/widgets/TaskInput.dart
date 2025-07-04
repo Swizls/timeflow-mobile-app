@@ -1,3 +1,5 @@
+import 'package:fabro_timer/Controllers/TimerController.dart';
+import 'package:fabro_timer/widgets/TimerButton.dart';
 import 'package:flutter/material.dart';
 
 class TaskInput extends StatelessWidget{
@@ -36,16 +38,9 @@ class TaskInput extends StatelessWidget{
                       ),
                     ),
                   ),
-                  SizedBox(width: 50,),
-                  Expanded(
-                    flex: 1,
-                    child: SizedBox( height: double.infinity, width: 10,
-                      child: FilledButton(
-                        onPressed: () {},
-                        child: Icon(Icons.play_circle, size: 40,)
-                    ))
-                  ),
-              ]),
+                  SizedBox(width: 20,),
+                  TimerButton(controller: TimerController(),),
+                ]),
             )
           )
         )
