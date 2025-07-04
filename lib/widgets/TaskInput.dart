@@ -5,7 +5,7 @@ class TaskInput extends StatelessWidget{
 
   Color get backgroundColor => Color.fromRGBO(40, 40, 40, 0.5);
   EdgeInsets get outerPadding => EdgeInsets.all(50);
-  EdgeInsets get edgeInsets => EdgeInsets.only(right: 20, left: 20);
+  EdgeInsets get innerPadding => EdgeInsets.all(40);
 
   @override
   Widget build(BuildContext context) {
@@ -17,11 +17,13 @@ class TaskInput extends StatelessWidget{
             color: backgroundColor,
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(22.0)),
-            elevation: 18.0,
+            elevation: 12.0,
             clipBehavior: Clip.antiAlias,
             child: Padding(
-              padding: edgeInsets,
+              padding: innerPadding,
               child:  Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
                     flex: 5,
@@ -29,18 +31,19 @@ class TaskInput extends StatelessWidget{
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(30.0),
-                          borderSide: BorderSide(width: 0.2, strokeAlign: 0.1)
+                          borderSide: BorderSide(width: 0.2, strokeAlign: 0.1),
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(width: 20, height: 100,),
+                  SizedBox(width: 50,),
                   Expanded(
                     flex: 1,
-                    child: FilledButton(
+                    child: SizedBox( height: double.infinity, width: 10,
+                      child: FilledButton(
                         onPressed: () {},
-                        child: Text("Start Timer")
-                    )
+                        child: Icon(Icons.play_circle, size: 40,)
+                    ))
                   ),
               ]),
             )
