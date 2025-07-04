@@ -24,7 +24,7 @@ class TaskInput extends StatelessWidget{
               child:  Row(
                 children: [
                   Expanded(
-                    flex: 4,
+                    flex: 5,
                     child: TextField(
                       decoration: InputDecoration(
                         border: OutlineInputBorder(

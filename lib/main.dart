@@ -1,7 +1,10 @@
 import 'package:fabro_timer/widgets/TaskInput.dart';
+import 'package:fabro_timer/widgets/Timer.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 void main() {
+  // debugPaintSizeEnabled = true;
   runApp(const App());
 }
 
@@ -46,8 +49,16 @@ class _HomePageState extends State<HomePage> {
         title: Text(widget.title),
       ),
       body: Container(
-        alignment: Alignment.bottomCenter,
-        child: TaskInput()
+        alignment: Alignment.center,
+        child: SizedBox(
+          height: double.infinity,
+          child:  Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(flex: 3, child: Timer(),),
+              Expanded(flex: 1, child: TaskInput(),)
+          ],)
+        )
       ),
     );
   }
