@@ -1,0 +1,30 @@
+import 'package:fabro_timer/Controllers/TimerController.dart';
+import 'package:flutter/material.dart';
+
+import 'TaskInput.dart';
+import 'TimerWidget.dart';
+
+class TimerPage extends StatelessWidget {
+  const TimerPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    var controller = TimerController();
+    var timerWidget = TimerWidget(controller: controller);
+    var taskInputWidget = TaskInput(controller: controller);
+
+    return Container(
+        alignment: Alignment.center,
+        child: SizedBox(
+          height: double.infinity,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(flex: 3, child: timerWidget),
+              Expanded(flex: 1, child: taskInputWidget),
+            ],
+          ),
+        ),
+    );
+  }
+}

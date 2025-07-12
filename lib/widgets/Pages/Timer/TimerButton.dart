@@ -1,6 +1,7 @@
 import 'package:fabro_timer/Controllers/TimerController.dart';
-import 'package:fabro_timer/widgets/Pages/Home/TaskInput.dart';
 import 'package:flutter/material.dart';
+
+import 'TaskInput.dart';
 
 
 class TimerButton extends StatefulWidget{
@@ -31,8 +32,6 @@ class _TimerButtonState extends State<TimerButton>{
       _buttonIcon = Icon(Icons.play_arrow);
     }
     else {
-      if(widget.taskInput.isTextFieldEmpty) return;
-
       widget.controller.startTimer();
       _buttonIcon = Icon(Icons.pause);
     }
