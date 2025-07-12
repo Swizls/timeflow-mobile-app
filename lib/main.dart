@@ -1,4 +1,5 @@
 import 'package:fabro_timer/widgets/Pages/Home/HomePage.dart';
+import 'package:fabro_timer/widgets/Pages/Tasks/TaskContainer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
@@ -19,6 +20,7 @@ class App extends StatelessWidget {
       title: title,
       theme: ThemeData(colorScheme: ColorScheme.dark(brightness: Brightness.dark)),
       home: const HomePage(title: title),
+      // home: TaskContainer(),
     );
   }
 }

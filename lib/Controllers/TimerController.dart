@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fabro_timer/Models/TimerModel.dart';
-import 'package:fabro_timer/widgets/TaskInput.dart';
 
 typedef TimerUpdateCallback = void Function(int seconds, int minutes, int hours);
 

@@ -1,5 +1,5 @@
 import 'package:fabro_timer/Controllers/TimerController.dart';
-import 'package:fabro_timer/widgets/TimerButton.dart';
+import 'package:fabro_timer/widgets/Pages/Home/TimerButton.dart';
 import 'package:flutter/material.dart';
 
 class TaskInput extends StatelessWidget {

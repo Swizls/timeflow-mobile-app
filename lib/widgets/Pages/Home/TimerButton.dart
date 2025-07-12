@@ -1,5 +1,5 @@
 import 'package:fabro_timer/Controllers/TimerController.dart';
-import 'package:fabro_timer/widgets/TaskInput.dart';
+import 'package:fabro_timer/widgets/Pages/Home/TaskInput.dart';
 import 'package:flutter/material.dart';
 
 
