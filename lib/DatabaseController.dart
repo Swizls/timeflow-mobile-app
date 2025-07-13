@@ -8,7 +8,7 @@ import 'DataModels/TaskDataModel.dart';
 class DatabaseController{
   static late Database _database;
   String createQuery =
-  "CREATE TABLE tasks(id INTEGER PRIMARY KEY, description TEXT, date DATE DEFAULT CURRENT_TIMESTAMP)";
+  "CREATE TABLE tasks(id INTEGER PRIMARY KEY, description TEXT, taskStartTime DATE, taskEndTime DATE DEFAULT CURRENT_TIMESTAMP)";
 
   Future<void> create() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -33,8 +33,14 @@ class DatabaseController{
   static Future<List<TaskDataModel>> getAllTasks() async {
     final List<Map<String, Object?>> taskMaps = await _database.query('tasks');
     return [
-      for (final {'id': id as int, 'description': description as String, 'date': date as int} in taskMaps)
-        TaskDataModel(id: id, description: description, taskStartTime: DateTime.fromMillisecondsSinceEpoch(date))
+      for (final {'id': id as int, 'description': description as String, 'taskStartTime': taskStartTime as int, 'taskEndTime': taskEndTime as int}
+      in taskMaps)
+        TaskDataModel(
+            id: id,
+            description: description,
+            taskStartTime: DateTime.fromMillisecondsSinceEpoch(taskStartTime),
+            taskEndTime: DateTime.fromMillisecondsSinceEpoch(taskEndTime)
+        )
     ];
   }
 }

@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../DataModels/TaskDataModel.dart';
+
 class Task extends StatelessWidget{
   final EdgeInsetsGeometry outerPadding = EdgeInsets.all(10);
   final EdgeInsetsGeometry innerBlockPadding = EdgeInsets.all(20);
-  final String time;
+  final String timeText;
   final String description;
 
-  Task({super.key, required DateTime time, required String description}) :
-        time = "${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}",
-        description = description;
+  Task({super.key, required TaskDataModel task}) :
+        timeText = "${task.taskStartTime.hour.toString().padLeft(2, '0')}:${task.taskStartTime.minute.toString().padLeft(2, '0')}-${task.taskEndTime.hour.toString().padLeft(2, '0')}:${task.taskEndTime.minute.toString().padLeft(2, '0')}",
+        description = task.description;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +28,7 @@ class Task extends StatelessWidget{
             padding: innerBlockPadding,
             child: Row(
               children: [
-                Text(time),
+                Text(timeText),
                 SizedBox(width: 50,),
                 Text(description)
               ],

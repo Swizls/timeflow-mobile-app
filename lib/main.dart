@@ -1,15 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:fabro_timer/DatabaseController.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/TaskPage.dart';
 import 'package:fabro_timer/widgets/Pages/Timer/TimerPage.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 void main() {
-  databaseFactory = databaseFactoryFfiWeb;
-
-  debugPaintSizeEnabled = false;
+  if(kIsWeb){
+    databaseFactory = databaseFactoryFfiWeb;
+  }
 
   var databaseController = DatabaseController();
   databaseController.create();
@@ -40,6 +40,7 @@ class App extends StatelessWidget {
             TaskPage(),
           ]),
           bottomNavigationBar: TabBar(
+            dividerHeight: 0,
             tabs: [
               Tab(text: "Timer", icon: Icon(Icons.alarm)),
               Tab(text: "History", icon: Icon(Icons.book)),

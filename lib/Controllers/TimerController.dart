@@ -30,7 +30,7 @@ class TimerController {
   }
 
   void stopTimer() {
-    _model.saveTime(_taskTextField.text, difference);
+    _model.saveTime(_taskTextField.text, _countTimeStart, DateTime.now());
     _isTimerStarted = false;
   }
 
@@ -47,7 +47,7 @@ class TimerController {
   void _updateTimer(){
     if(!isTimerStarted) return;
 
-    _onUpdate?.call(difference.inSeconds, difference.inMinutes, difference.inHours);
+    _onUpdate?.call(difference.inSeconds % 60, difference.inMinutes % 60, difference.inHours);
 
     Timer(Duration(seconds: 1), _updateTimer);
   }

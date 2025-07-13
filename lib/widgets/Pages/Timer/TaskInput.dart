@@ -52,48 +52,51 @@ class _TaskInputState extends State<TaskInput> {
   Widget build(BuildContext context) {
     return Container(
       alignment: Alignment.bottomCenter,
-      child: Padding(
-        padding: _outerPadding,
-        child: Material(
-          color: _backgroundColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22.0),
-          ),
-          elevation: 12.0,
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: _innerPadding,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  flex: 5,
-                  child: TextField(
-                    controller: widget.textEditingController,
-                    decoration: InputDecoration(
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30.0),
-                        borderSide: BorderSide(width: 0.2, strokeAlign: 0.1),
+      child: SizedBox(
+        height: 200,
+        child: Padding(
+          padding: _outerPadding,
+          child: Material(
+            color: _backgroundColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22.0),
+            ),
+            elevation: 12.0,
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: _innerPadding,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: TextField(
+                      controller: widget.textEditingController,
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(30.0),
+                          borderSide: BorderSide(width: 0.2, strokeAlign: 0.1),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                SizedBox(width: 20),
-                Container(
-                  width: 48,
-                  height: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.deepPurpleAccent,
-                    shape: BoxShape.circle,
-                  ),
-                  child: IconButton(
-                    icon: _buttonIcon,
-                    onPressed: onButtonPress,
-                    iconSize: 28,
-                  ),
-                )
-              ],
+                  SizedBox(width: 20),
+                  Container(
+                    width: 48,
+                    height: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.deepPurpleAccent,
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      icon: _buttonIcon,
+                      onPressed: onButtonPress,
+                      iconSize: 28,
+                    ),
+                  )
+                ],
+              ),
             ),
           ),
         ),

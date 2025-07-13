@@ -14,7 +14,7 @@ class TaskBlock extends StatelessWidget{
       children: [
         Text("26.06.25"),
         for(final TaskDataModel task in _tasks)
-          Task(time: task.taskStartTime, description: task.description),
+          Task(task: task,),
       ],
     );
   }

@@ -21,7 +21,7 @@ class TimerPage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(flex: 3, child: timerWidget),
-              Expanded(flex: 1, child: taskInputWidget),
+              taskInputWidget,
             ],
           ),
         ),
