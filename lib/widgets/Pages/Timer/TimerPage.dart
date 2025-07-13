@@ -1,6 +1,5 @@
 import 'package:fabro_timer/Controllers/TimerController.dart';
 import 'package:flutter/material.dart';
-
 import 'TaskInput.dart';
 import 'TimerWidget.dart';
 
@@ -9,9 +8,10 @@ class TimerPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var controller = TimerController();
+    var textEditingController = TextEditingController();
+    var controller = TimerController(taskInput: textEditingController);
+    var taskInputWidget = TaskInput(textEditingController: textEditingController, onPressCallback: controller.onTimerButtonPress);
     var timerWidget = TimerWidget(controller: controller);
-    var taskInputWidget = TaskInput(controller: controller);
 
     return Container(
         alignment: Alignment.center,

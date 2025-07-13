@@ -1,21 +1,52 @@
-import 'package:fabro_timer/Controllers/TimerController.dart';
 import 'package:flutter/material.dart';
 
-import 'TimerButton.dart';
+class TaskInput extends StatefulWidget {
+  final TextEditingController textEditingController;
+  final VoidCallback onPressCallback;
 
-class TaskInput extends StatelessWidget {
-  final TimerController _controller;
-  final TextEditingController _textEditingController;
+  TaskInput({super.key, required TextEditingController textEditingController, required VoidCallback onPressCallback}) :
+    this.textEditingController = textEditingController,
+    this.onPressCallback = onPressCallback;
 
+  @override
+  State<TaskInput> createState() => _TaskInputState();
+}
+
+class _TaskInputState extends State<TaskInput> {
   Color get _backgroundColor => Color.fromRGBO(40, 40, 40, 0.5);
+
   EdgeInsets get _outerPadding => EdgeInsets.only(right: 10, left: 10, top: 50, bottom: 50);
+
   EdgeInsets get _innerPadding => EdgeInsets.all(20);
 
-  bool get isTextFieldEmpty => _textEditingController.text.isEmpty;
+  bool get isTextFieldEmpty => widget.textEditingController.text.isEmpty;
 
-  TaskInput({super.key, required TimerController controller})
-    : _controller = controller,
-      _textEditingController = TextEditingController();
+  final Icon playIcon = Icon(Icons.play_arrow);
+  final Icon pauseIcon = Icon(Icons.pause);
+
+  late Icon _buttonIcon = playIcon;
+  bool _isTimerStarted = false;
+
+  @override
+  void initState(){
+    super.initState();
+    _buttonIcon = playIcon;
+  }
+
+  void onButtonPress(){
+    _isTimerStarted = !_isTimerStarted;
+    if(_isTimerStarted) {
+      _buttonIcon = Icon(Icons.pause);
+    }
+    else {
+      _buttonIcon = Icon(Icons.play_arrow);
+    }
+
+    widget.onPressCallback.call();
+
+    setState(() {});
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +70,7 @@ class TaskInput extends StatelessWidget {
                 Expanded(
                   flex: 5,
                   child: TextField(
-                    controller: _textEditingController,
+                    controller: widget.textEditingController,
                     decoration: InputDecoration(
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(30.0),
@@ -49,7 +80,19 @@ class TaskInput extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 20),
-                TimerButton(controller: _controller, taskInput: this,)
+                Container(
+                  width: 48,
+                  height: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.deepPurpleAccent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: _buttonIcon,
+                    onPressed: onButtonPress,
+                    iconSize: 28,
+                  ),
+                )
               ],
             ),
           ),

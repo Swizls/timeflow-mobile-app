@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'DataModels/TaskDataModel.dart';
 
@@ -25,15 +24,16 @@ class DatabaseController{
     print("Database is initialized");
   }
 
-  Future<void> insertTask({required TaskDataModel dataModel}) async {
+  static Future<void> insertTask({required TaskDataModel dataModel}) async {
     await _database.insert('tasks', dataModel.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    print("Task inserted");
   }
 
-  Future<List<TaskDataModel>> getAllTasks() async {
+  static Future<List<TaskDataModel>> getAllTasks() async {
     final List<Map<String, Object?>> taskMaps = await _database.query('tasks');
     return [
-      for (final {'id': id as int, 'description': description as String, 'date': date as String} in taskMaps)
-        TaskDataModel(id: id, description: description, dateTime: DateTime.parse(date))
+      for (final {'id': id as int, 'description': description as String, 'date': date as int} in taskMaps)
+        TaskDataModel(id: id, description: description, dateTime: DateTime.fromMillisecondsSinceEpoch(date))
     ];
   }
 }

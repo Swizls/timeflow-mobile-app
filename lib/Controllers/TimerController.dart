@@ -1,6 +1,6 @@
 import 'dart:async';
-
 import 'package:fabro_timer/Models/TimerModel.dart';
+import 'package:flutter/cupertino.dart';
 
 typedef TimerUpdateCallback = void Function(int seconds, int minutes, int hours);
 
@@ -8,8 +8,9 @@ class TimerController {
   TimerUpdateCallback? _onUpdate;
 
   final TimerModel _model;
+  final TextEditingController _taskTextField;
 
-  TimerController() : _model = TimerModel();
+  TimerController({required TextEditingController taskInput}) : _model = TimerModel(), _taskTextField = taskInput;
 
   bool _isTimerStarted = false;
   int _passedTimeInSeconds = 0;
@@ -26,12 +27,20 @@ class TimerController {
   }
 
   void stopTimer() {
-    _model.saveTime(_seconds, _minutes, _hours);
+    _model.saveTime(_taskTextField.text, _seconds, _minutes, _hours);
     _passedTimeInSeconds = 0;
     _isTimerStarted = false;
   }
 
   void setUpdateCallback(TimerUpdateCallback callback) => _onUpdate = callback;
+
+  void onTimerButtonPress() {
+    if (isTimerStarted) {
+      stopTimer();
+    } else {
+      startTimer();
+    }
+  }
 
   void _updateTimer(){
     if(!isTimerStarted) return;
