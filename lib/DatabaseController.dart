@@ -25,15 +25,16 @@ class DatabaseController{
   }
 
   static Future<void> insertTask({required TaskDataModel dataModel}) async {
-    await _database.insert('tasks', dataModel.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
-    print("Task inserted");
+    var mappedData = dataModel.toMap();
+    await _database.insert('tasks', mappedData, conflictAlgorithm: ConflictAlgorithm.replace);
+    print("Task inserted; ${mappedData}");
   }
 
   static Future<List<TaskDataModel>> getAllTasks() async {
     final List<Map<String, Object?>> taskMaps = await _database.query('tasks');
     return [
       for (final {'id': id as int, 'description': description as String, 'date': date as int} in taskMaps)
-        TaskDataModel(id: id, description: description, dateTime: DateTime.fromMillisecondsSinceEpoch(date))
+        TaskDataModel(id: id, description: description, taskStartTime: DateTime.fromMillisecondsSinceEpoch(date))
     ];
   }
 }
