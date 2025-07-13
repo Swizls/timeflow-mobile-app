@@ -33,6 +33,7 @@ class App extends StatelessWidget {
       home: DefaultTabController(
         length: 2,
         child: Scaffold(
+          resizeToAvoidBottomInset: true,
           appBar: AppBar(centerTitle: true, title: Text(title)),
           body: TabBarView(children: [
             TimerPage(),

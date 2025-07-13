@@ -2,7 +2,7 @@ import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 import 'package:fabro_timer/DatabaseController.dart';
 
 class TimerModel{
-  void saveTime(String description, int seconds, int minutes, int hours) async{
+  void saveTime(String description, Duration duration) async{
     var data = TaskDataModel(id: 0, description: description, dateTime: DateTime.now());
     DatabaseController.insertTask(dataModel: data);
 

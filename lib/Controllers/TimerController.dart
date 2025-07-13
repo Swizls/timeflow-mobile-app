@@ -10,25 +10,27 @@ class TimerController {
   final TimerModel _model;
   final TextEditingController _taskTextField;
 
-  TimerController({required TextEditingController taskInput}) : _model = TimerModel(), _taskTextField = taskInput;
+  DateTime _countTimeStart;
+
+  Duration get difference => DateTime.now().difference(_countTimeStart);
+
+  TimerController({required TextEditingController taskInput}) :
+        _model = TimerModel(),
+        _taskTextField = taskInput,
+        _countTimeStart = DateTime.now();
 
   bool _isTimerStarted = false;
-  int _passedTimeInSeconds = 0;
-
-  int get _seconds => _passedTimeInSeconds % 60;
-  int get _minutes => (_passedTimeInSeconds ~/ 60) % 60;
-  int get _hours => _passedTimeInSeconds ~/ 3600;
 
   bool get isTimerStarted => _isTimerStarted;
 
   void startTimer(){
     _isTimerStarted = true;
+    _countTimeStart = DateTime.now();
     _updateTimer();
   }
 
   void stopTimer() {
-    _model.saveTime(_taskTextField.text, _seconds, _minutes, _hours);
-    _passedTimeInSeconds = 0;
+    _model.saveTime(_taskTextField.text, difference);
     _isTimerStarted = false;
   }
 
@@ -44,10 +46,9 @@ class TimerController {
 
   void _updateTimer(){
     if(!isTimerStarted) return;
-    _passedTimeInSeconds++;
 
-    _onUpdate?.call(_seconds, _minutes, _hours,);
+    _onUpdate?.call(difference.inSeconds, difference.inMinutes, difference.inHours);
 
-    var timer = Timer(Duration(seconds: 1), _updateTimer);
+    Timer(Duration(seconds: 1), _updateTimer);
   }
 }
