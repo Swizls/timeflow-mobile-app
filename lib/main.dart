@@ -28,8 +28,6 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    DatabaseController.insertTask(dataModel: TaskDataModel(id: 100, description: "Test", taskStartTime: DateTime(1970), taskEndTime: DateTime.now()));
-
     return MaterialApp(
       color: Colors.black12,
       theme: ThemeData(colorScheme: selectedTheme),
