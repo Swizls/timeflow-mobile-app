@@ -7,5 +7,4 @@ class TaskPage extends StatelessWidget{
   Widget build(BuildContext context) {
     return TaskContainer();
   }
-
 }

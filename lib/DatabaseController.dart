@@ -43,4 +43,18 @@ class DatabaseController{
         )
     ];
   }
+
+  static Future<List<TaskDataModel>> getTaskByDate(DateTime date) async{
+    var taskMaps = await _database.query('tasks', where: 'taskStartTime = ?', whereArgs: [date], orderBy: 'taskStartTime');
+    return [
+      for (final {'id': id as int, 'description': description as String, 'taskStartTime': taskStartTime as int, 'taskEndTime': taskEndTime as int}
+      in taskMaps)
+      TaskDataModel(
+          id: id,
+          description: description,
+          taskStartTime: DateTime.fromMillisecondsSinceEpoch(taskStartTime),
+          taskEndTime: DateTime.fromMillisecondsSinceEpoch(taskEndTime)
+      )
+    ];
+  }
 }

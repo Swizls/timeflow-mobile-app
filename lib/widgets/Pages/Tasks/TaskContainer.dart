@@ -12,7 +12,7 @@ class TaskContainer extends StatelessWidget{
   Widget build(BuildContext context) {
     return Container(
       child: Padding(
-        padding: EdgeInsets.all(20),
+        padding: EdgeInsets.all(15),
         child: FutureBuilder<List<TaskDataModel>>(
           future: _model.getTasks(),
           builder: (context, snapshot){
@@ -23,8 +23,18 @@ class TaskContainer extends StatelessWidget{
               return Text("Error");
             }
             final tasks = snapshot.data!;
+
+            final Map<DateTime, List<TaskDataModel>> groupedTasks = {};
+
+            for (final task in tasks) {
+              final date = DateTime(task.taskStartTime.year, task.taskStartTime.month, task.taskStartTime.day);
+              groupedTasks.putIfAbsent(date, () => []).add(task);
+            }
             return ListView(
-              children: [TaskBlock(tasks: tasks)],
+              children: [
+                for (final date in groupedTasks.keys.toList())
+                  TaskBlock(tasks: groupedTasks[date]!),
+              ],
             );
           }
         ),
