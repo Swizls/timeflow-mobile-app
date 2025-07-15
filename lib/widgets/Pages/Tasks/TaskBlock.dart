@@ -1,30 +1,33 @@
+import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/Task.dart';
 import 'package:flutter/material.dart';
 
-class TaskBlock extends StatelessWidget{
+class TaskBlock extends StatefulWidget{
   static const int SALARY_RATE = 8;
 
-  final List<TaskDataModel> _tasks;
-  final TextStyle style = TextStyle(fontSize: 24);
+  final TaskController taskController;
+
+  List<TaskDataModel> tasks;
   String taskBlockDate = "26.06.25";
+
+  TaskBlock({super.key, required List<TaskDataModel> tasks, required TaskController taskController}) :
+        tasks = tasks,
+        taskBlockDate = tasks[0].taskStartTime.day.toString().padLeft(2, "0") + "." + tasks[0].taskStartTime.month.toString().padLeft(2, "0") + "." + tasks[0].taskStartTime.year.toString().padRight(2, "0"),
+        taskController = taskController;
+
+  @override
+  State<TaskBlock> createState() => _TaskBlockState();
+}
+
+class _TaskBlockState extends State<TaskBlock> {
+  final TextStyle style = TextStyle(fontSize: 24);
+
   double dayCountedHours = 0;
-
-  TaskBlock({super.key, required List<TaskDataModel> tasks}) :
-        _tasks = tasks,
-        taskBlockDate = tasks[0].taskStartTime.day.toString().padLeft(2, "0") + "." + tasks[0].taskStartTime.month.toString().padLeft(2, "0") + "." + tasks[0].taskStartTime.year.toString().padRight(2, "0");
-
-  double countDayHours(){
-    double hours = 0;
-    for(var task in _tasks)
-      hours += task.taskEndTime.difference(task.taskStartTime).inMinutes / 60;
-
-    return hours;
-  }
 
   @override
   Widget build(BuildContext context) {
-    dayCountedHours = countDayHours();
+    dayCountedHours = _countDayHours();
     return Padding(
       padding: EdgeInsets.only(bottom: 20),
       child: Material(
@@ -43,23 +46,39 @@ class TaskBlock extends StatelessWidget{
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(taskBlockDate, style: style,),
+                    Text(widget.taskBlockDate, style: style,),
                     Row(
                       children: [
                         Text("${dayCountedHours.toStringAsFixed(1)}hr"),
                         SizedBox(width: 10),
-                        Text("(${(SALARY_RATE * dayCountedHours).toStringAsFixed(2)} \u{20AC})")
+                        Text("(${(TaskBlock.SALARY_RATE * dayCountedHours).toStringAsFixed(2)} \u{20AC})")
                       ],
                     )
                   ],
                 )
             ),
             //BODY
-            for(final TaskDataModel task in _tasks)
-              Task(task: task),
+            for(final TaskDataModel task in widget.tasks)
+              Task(task: task, onDelete: deleteTask),
           ],
         ),
       ),
     );
+  }
+
+  void deleteTask(int taskID) {
+    widget.taskController.deleteTask(taskID);
+
+    widget.tasks.removeWhere((element) => element.id == taskID);
+
+    setState(() {});
+  }
+
+  double _countDayHours(){
+    double hours = 0;
+    for(var task in widget.tasks)
+      hours += task.taskEndTime.difference(task.taskStartTime).inMinutes / 60;
+
+    return hours;
   }
 }

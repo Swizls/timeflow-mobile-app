@@ -57,4 +57,8 @@ class DatabaseController{
       )
     ];
   }
+
+  static void deleteTask({required int id}) {
+    _database.delete('tasks', where: 'id = ?', whereArgs: [id]);
+  }
 }

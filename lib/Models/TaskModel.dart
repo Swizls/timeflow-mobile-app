@@ -1,7 +1,7 @@
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 import 'package:fabro_timer/DatabaseController.dart';
 
-class TimerModel{
+class TaskModel{
   void saveTime(String description, DateTime taskStartTime, DateTime taskEndTime) async{
       var data = TaskDataModel(id: 0, description: description, taskStartTime: taskStartTime, taskEndTime: taskEndTime);
       DatabaseController.insertTask(dataModel: data);
@@ -9,5 +9,9 @@ class TimerModel{
     
   Future<List<TaskDataModel>> getTasks() async {
     return await DatabaseController.getAllTasks();
+  }
+
+  void deleteTask(int id){
+    DatabaseController.deleteTask(id: id);
   }
 }

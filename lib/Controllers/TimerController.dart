@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:fabro_timer/Models/TimerModel.dart';
+import 'package:fabro_timer/Models/TaskModel.dart';
 import 'package:flutter/cupertino.dart';
 
 typedef TimerUpdateCallback = void Function(int seconds, int minutes, int hours);
@@ -7,7 +7,7 @@ typedef TimerUpdateCallback = void Function(int seconds, int minutes, int hours)
 class TimerController {
   TimerUpdateCallback? _onUpdate;
 
-  final TimerModel _model;
+  final TaskModel _model;
   final TextEditingController _taskTextField;
 
   DateTime _countTimeStart;
@@ -15,7 +15,7 @@ class TimerController {
   Duration get difference => DateTime.now().difference(_countTimeStart);
 
   TimerController({required TextEditingController taskInput}) :
-        _model = TimerModel(),
+        _model = TaskModel(),
         _taskTextField = taskInput,
         _countTimeStart = DateTime.now();
 

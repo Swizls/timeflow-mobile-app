@@ -1,12 +1,13 @@
+import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
-import 'package:fabro_timer/Models/TimerModel.dart';
+import 'package:fabro_timer/Models/TaskModel.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/TaskBlock.dart';
 import 'package:flutter/material.dart';
 
 class TaskContainer extends StatelessWidget{
-  final TimerModel _model;
+  final TaskModel _model;
 
-  TaskContainer({super.key}) : _model = TimerModel();
+  TaskContainer({super.key}) : _model = TaskModel();
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +34,7 @@ class TaskContainer extends StatelessWidget{
             return ListView(
               children: [
                 for (final date in groupedTasks.keys.toList())
-                  TaskBlock(tasks: groupedTasks[date]!),
+                  TaskBlock(tasks: groupedTasks[date]!, taskController: TaskController()),
               ],
             );
           }
