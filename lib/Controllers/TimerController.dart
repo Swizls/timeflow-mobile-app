@@ -31,6 +31,10 @@ class TimerController {
 
   void stopTimer() {
     _model.saveTime(_taskTextField.text, _countTimeStart, DateTime.now());
+
+    _onUpdate?.call(0, 0, 0);
+    _taskTextField.clear();
+
     _isTimerStarted = false;
   }
 
