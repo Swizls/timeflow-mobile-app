@@ -30,6 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  intl: ^0.18.1
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -40,6 +41,8 @@ dependencies:
   sqflite_common_ffi: ^2.3.6
   shared_preferences: ^2.5.3
   flutter_slidable: ^4.0.0
+  flutter_popup: ^3.3.9
+  date_field: ^6.0.3+1
 
 dev_dependencies:
   flutter_test:

@@ -68,7 +68,8 @@ class _TaskBlockState extends State<TaskBlock> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(widget.taskBlockDate, style: style,),
-                TextButton(
+                IconButton(
+                  icon: Icon(Icons.add),
                   style: ButtonStyle(
                     backgroundColor: WidgetStateProperty.all(Color(0xFF3A3A3A)),
                     foregroundColor: WidgetStateProperty.all(Colors.white),
@@ -76,7 +77,6 @@ class _TaskBlockState extends State<TaskBlock> {
                     shape: WidgetStateProperty.all(CircleBorder())
                   ),
                   onPressed: () {},
-                  child: Icon(Icons.add)
                 ),
                 Row(
                   children: [

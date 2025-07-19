@@ -61,4 +61,10 @@ class DatabaseController{
   static void deleteTask({required int id}) {
     _database.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
+
+  static void editTask({required TaskData dataModel}) {
+    var mappedData = dataModel.toMap();
+    mappedData.addAll({'id': dataModel.id});
+    _database.update('tasks', mappedData, where: 'id = ?', whereArgs: [dataModel.id]);
+  }
 }

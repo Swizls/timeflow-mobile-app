@@ -14,4 +14,8 @@ class TaskModel{
   void deleteTask(int id){
     DatabaseController.deleteTask(id: id);
   }
+
+  void editTask(TaskData data){
+    DatabaseController.editTask(dataModel: data);
+  }
 }
