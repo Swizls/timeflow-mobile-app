@@ -59,21 +59,37 @@ class _TaskBlockState extends State<TaskBlock> {
 
   Widget _blockHeader() {
     return Padding(
-              padding: EdgeInsets.all(10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(widget.taskBlockDate, style: style,),
-                  Row(
-                    children: [
-                      Text("${dayCountedHours.toStringAsFixed(1)}hr"),
-                      SizedBox(width: 10),
-                      Text("(${(TaskBlock.SALARY_RATE * dayCountedHours).toStringAsFixed(2)} \u{20AC})")
-                    ],
-                  )
-                ],
-              )
-          );
+        padding: EdgeInsets.all(10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            SizedBox(height: 10,),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(widget.taskBlockDate, style: style,),
+                TextButton(
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStateProperty.all(Color(0xFF3A3A3A)),
+                    foregroundColor: WidgetStateProperty.all(Colors.white),
+                    padding: WidgetStateProperty.all(EdgeInsets.all(10)),
+                    shape: WidgetStateProperty.all(CircleBorder())
+                  ),
+                  onPressed: () {},
+                  child: Icon(Icons.add)
+                ),
+                Row(
+                  children: [
+                    Text("${dayCountedHours.toStringAsFixed(1)}hr"),
+                    SizedBox(width: 10),
+                    Text("(${(TaskBlock.SALARY_RATE * dayCountedHours).toStringAsFixed(2)} \u{20AC})")
+                  ],
+                ),
+              ],
+            ),
+          ]
+        )
+    );
   }
 
   double _countDayHours(){
