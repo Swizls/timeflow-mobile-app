@@ -14,7 +14,7 @@ class TaskContainer extends StatelessWidget{
     return Container(
       child: Padding(
         padding: EdgeInsets.all(15),
-        child: FutureBuilder<List<TaskDataModel>>(
+        child: FutureBuilder<List<TaskData>>(
           future: _model.getTasks(),
           builder: (context, snapshot){
             if(snapshot.connectionState == ConnectionState.waiting){
@@ -25,7 +25,7 @@ class TaskContainer extends StatelessWidget{
             }
             final tasks = snapshot.data!;
 
-            final Map<DateTime, List<TaskDataModel>> groupedTasks = {};
+            final Map<DateTime, List<TaskData>> groupedTasks = {};
 
             for (final task in tasks) {
               final date = DateTime(task.taskStartTime.year, task.taskStartTime.month, task.taskStartTime.day);

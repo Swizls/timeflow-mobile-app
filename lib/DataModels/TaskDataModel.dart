@@ -1,4 +1,4 @@
-class TaskDataModel{
+class TaskData{
   final int id;
   final String description;
   final DateTime taskStartTime;
@@ -6,7 +6,7 @@ class TaskDataModel{
 
   Duration get duration => taskEndTime.difference(taskStartTime);
 
-  const TaskDataModel({required this.id, required this.description, required this.taskStartTime, required this.taskEndTime});
+  const TaskData({required this.id, required this.description, required this.taskStartTime, required this.taskEndTime});
 
   Map<String, Object?> toMap(){
     return {'description': description, 'taskStartTime': taskStartTime.millisecondsSinceEpoch, 'taskEndTime': taskEndTime.millisecondsSinceEpoch};

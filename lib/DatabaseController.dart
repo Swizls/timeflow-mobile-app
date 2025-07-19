@@ -24,18 +24,18 @@ class DatabaseController{
     print("Database is initialized");
   }
 
-  static Future<void> insertTask({required TaskDataModel dataModel}) async {
+  static Future<void> insertTask({required TaskData dataModel}) async {
     var mappedData = dataModel.toMap();
     await _database.insert('tasks', mappedData, conflictAlgorithm: ConflictAlgorithm.replace);
     print("Task inserted; ${mappedData}");
   }
 
-  static Future<List<TaskDataModel>> getAllTasks() async {
+  static Future<List<TaskData>> getAllTasks() async {
     final List<Map<String, Object?>> taskMaps = await _database.query('tasks');
     return [
       for (final {'id': id as int, 'description': description as String, 'taskStartTime': taskStartTime as int, 'taskEndTime': taskEndTime as int}
       in taskMaps)
-        TaskDataModel(
+        TaskData(
             id: id,
             description: description,
             taskStartTime: DateTime.fromMillisecondsSinceEpoch(taskStartTime),
@@ -44,12 +44,12 @@ class DatabaseController{
     ];
   }
 
-  static Future<List<TaskDataModel>> getTaskByDate(DateTime date) async{
+  static Future<List<TaskData>> getTaskByDate(DateTime date) async{
     var taskMaps = await _database.query('tasks', where: 'taskStartTime = ?', whereArgs: [date], orderBy: 'taskStartTime');
     return [
       for (final {'id': id as int, 'description': description as String, 'taskStartTime': taskStartTime as int, 'taskEndTime': taskEndTime as int}
       in taskMaps)
-      TaskDataModel(
+      TaskData(
           id: id,
           description: description,
           taskStartTime: DateTime.fromMillisecondsSinceEpoch(taskStartTime),

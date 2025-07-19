@@ -8,10 +8,10 @@ class TaskBlock extends StatefulWidget{
 
   final TaskController taskController;
 
-  List<TaskDataModel> tasks;
+  List<TaskData> tasks;
   String taskBlockDate = "26.06.25";
 
-  TaskBlock({super.key, required List<TaskDataModel> tasks, required TaskController taskController}) :
+  TaskBlock({super.key, required List<TaskData> tasks, required TaskController taskController}) :
         tasks = tasks,
         taskBlockDate = tasks[0].taskStartTime.day.toString().padLeft(2, "0") + "." + tasks[0].taskStartTime.month.toString().padLeft(2, "0") + "." + tasks[0].taskStartTime.year.toString().padRight(2, "0"),
         taskController = taskController;
@@ -39,39 +39,37 @@ class _TaskBlockState extends State<TaskBlock> {
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            //HEADER
-            Padding(
-                padding: EdgeInsets.all(10),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(widget.taskBlockDate, style: style,),
-                    Row(
-                      children: [
-                        Text("${dayCountedHours.toStringAsFixed(1)}hr"),
-                        SizedBox(width: 10),
-                        Text("(${(TaskBlock.SALARY_RATE * dayCountedHours).toStringAsFixed(2)} \u{20AC})")
-                      ],
-                    )
-                  ],
-                )
-            ),
-            //BODY
-            for(final TaskDataModel task in widget.tasks)
-              Task(task: task, onDelete: deleteTask),
-          ],
+          children: _blockContent(),
         ),
       ),
     );
   }
 
-  void deleteTask(int taskID) {
-    widget.taskController.deleteTask(taskID);
+  List<Widget> _blockContent() {
+    return [
+          _blockHeader(),
+          for(final TaskData task in widget.tasks)
+            Task(task: task, onDelete: deleteTask),
+        ];
+  }
 
-    widget.tasks.removeWhere((element) => element.id == taskID);
-
-    setState(() {});
+  Widget _blockHeader() {
+    return Padding(
+              padding: EdgeInsets.all(10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(widget.taskBlockDate, style: style,),
+                  Row(
+                    children: [
+                      Text("${dayCountedHours.toStringAsFixed(1)}hr"),
+                      SizedBox(width: 10),
+                      Text("(${(TaskBlock.SALARY_RATE * dayCountedHours).toStringAsFixed(2)} \u{20AC})")
+                    ],
+                  )
+                ],
+              )
+          );
   }
 
   double _countDayHours(){
@@ -80,5 +78,13 @@ class _TaskBlockState extends State<TaskBlock> {
       hours += task.taskEndTime.difference(task.taskStartTime).inMinutes / 60;
 
     return hours;
+  }
+
+  void deleteTask(int taskID) {
+    widget.taskController.deleteTask(taskID);
+
+    widget.tasks.removeWhere((element) => element.id == taskID);
+
+    setState(() {});
   }
 }

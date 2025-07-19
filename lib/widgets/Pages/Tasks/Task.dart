@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../DataModels/TaskDataModel.dart';
 
 class Task extends StatelessWidget{
-  final TaskDataModel task;
+  final TaskData task;
   final String timeText;
   final String description;
   final Duration duration;
   final ValueChanged<int> onDeleteCallback;
 
-  Task({super.key, required TaskDataModel task, required ValueChanged<int> onDelete}) :
+  Task({super.key, required TaskData task, required ValueChanged<int> onDelete}) :
         task = task,
         timeText = "${task.taskStartTime.hour.toString().padLeft(2, '0')}:${task.taskStartTime.minute.toString().padLeft(2, '0')}-${task.taskEndTime.hour.toString().padLeft(2, '0')}:${task.taskEndTime.minute.toString().padLeft(2, '0')}",
         description = task.description,
@@ -35,13 +35,9 @@ class Task extends StatelessWidget{
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  SizedBox(
-                    width: 90,
-                    child: Text(timeText)),
-                  Expanded(flex: 2, child: Text(description)),
-                  SizedBox(
-                    width: 50,
-                    child: Text("${duration.inHours.toString().padLeft(2, '0')}:${(duration.inMinutes % 60).toString().padLeft(2, '0')}")),
+                  _taskTime(),
+                  _taskDescription(),
+                  _taskWastedTime(),
                 ],
               )
             )
@@ -51,8 +47,23 @@ class Task extends StatelessWidget{
     );
   }
 
+  Widget _taskTime() {
+    return SizedBox(
+        width: 90,
+        child: Text(timeText)
+    );
+  }
+
+  Widget _taskWastedTime() {
+    return SizedBox(
+                  width: 50,
+                  child: Text("${duration.inHours.toString().padLeft(2, '0')}:${(duration.inMinutes % 60).toString().padLeft(2, '0')}")
+    );
+  }
+
+  Widget _taskDescription() => Expanded(flex: 2, child: Text(description));
+
   void deleteTask() {
     onDeleteCallback.call(task.id);
-    print("Deleting task");
   }
 }
