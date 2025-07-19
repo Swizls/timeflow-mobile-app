@@ -1,3 +1,4 @@
+import 'package:fabro_timer/Helpers/TimeHelper.dart';
 import 'package:flutter/material.dart';
 
 import '../../../DataModels/TaskDataModel.dart';
@@ -11,7 +12,7 @@ class Task extends StatelessWidget{
 
   Task({super.key, required TaskData task, required ValueChanged<int> onDelete}) :
         task = task,
-        timeText = "${task.taskStartTime.hour.toString().padLeft(2, '0')}:${task.taskStartTime.minute.toString().padLeft(2, '0')}-${task.taskEndTime.hour.toString().padLeft(2, '0')}:${task.taskEndTime.minute.toString().padLeft(2, '0')}",
+        timeText = "${TimeHelper.DayTimeToString(task.taskStartTime)}-${TimeHelper.DayTimeToString(task.taskEndTime)}",
         description = task.description,
         duration = task.duration,
         onDeleteCallback = onDelete;
@@ -57,7 +58,7 @@ class Task extends StatelessWidget{
   Widget _taskWastedTime() {
     return SizedBox(
                   width: 50,
-                  child: Text("${duration.inHours.toString().padLeft(2, '0')}:${(duration.inMinutes % 60).toString().padLeft(2, '0')}")
+                  child: Text("${TimeHelper.DurationToString(task.duration)}")
     );
   }
 

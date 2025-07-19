@@ -7,13 +7,26 @@ import 'package:flutter/material.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
-void main() {
+void main() async {
   if(kIsWeb){
     databaseFactory = databaseFactoryFfiWeb;
   }
 
   var databaseController = DatabaseController();
-  databaseController.create();
+  await databaseController.create();
+
+  if(kIsWeb) {
+    DatabaseController.insertTask(dataModel: TaskData(id: 100,
+        description: "Test",
+        taskStartTime: DateTime(1970, 1, 1, 1, 1),
+        taskEndTime: DateTime(1970, 1, 1, 2, 1)
+    ));
+    DatabaseController.insertTask(dataModel: TaskData(id: 100,
+        description: "Test",
+        taskStartTime: DateTime(1970, 1, 3, 1, 1),
+        taskEndTime: DateTime(1970, 1, 3, 3, 54)
+    ));
+  }
 
   runApp(const App());
 }
@@ -28,20 +41,6 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    if(kIsWeb) {
-      DatabaseController.insertTask(dataModel: TaskData(id: 100,
-          description: "Test",
-          taskStartTime: DateTime(1970, 1, 1, 1, 1),
-          taskEndTime: DateTime(1970, 1, 1, 2, 1)
-      ));
-      DatabaseController.insertTask(dataModel: TaskData(id: 100,
-          description: "Test",
-          taskStartTime: DateTime(1970, 1, 3, 1, 1),
-          taskEndTime: DateTime(1970, 1, 3, 3, 54)
-      ));
-    }
-
     return MaterialApp(
       color: Colors.black12,
       theme: ThemeData(colorScheme: selectedTheme),

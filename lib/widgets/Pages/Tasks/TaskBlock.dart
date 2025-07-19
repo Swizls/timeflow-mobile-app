@@ -1,5 +1,6 @@
 import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
+import 'package:fabro_timer/Helpers/TimeHelper.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/Task.dart';
 import 'package:flutter/material.dart';
 
@@ -13,7 +14,7 @@ class TaskBlock extends StatefulWidget{
 
   TaskBlock({super.key, required List<TaskData> tasks, required TaskController taskController}) :
         tasks = tasks,
-        taskBlockDate = tasks[0].taskStartTime.day.toString().padLeft(2, "0") + "." + tasks[0].taskStartTime.month.toString().padLeft(2, "0") + "." + tasks[0].taskStartTime.year.toString().padRight(2, "0"),
+        taskBlockDate = TimeHelper.DateToString(tasks[0].taskStartTime),
         taskController = taskController;
 
   @override
