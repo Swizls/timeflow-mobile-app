@@ -1,5 +1,7 @@
 import 'package:fabro_timer/Helpers/TimeHelper.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:path/path.dart';
 
 import '../../../DataModels/TaskDataModel.dart';
 
@@ -10,6 +12,10 @@ class Task extends StatelessWidget{
   final Duration duration;
   final ValueChanged<int> onDeleteCallback;
 
+  //STYLE
+  final EdgeInsetsGeometry outerPadding = EdgeInsets.only(top: 10);
+  final EdgeInsetsGeometry innerBlockPadding = EdgeInsets.only(left: 10, right: 10, top: 15, bottom: 15);
+
   Task({super.key, required TaskData task, required ValueChanged<int> onDelete}) :
         task = task,
         timeText = "${TimeHelper.DayTimeToString(task.taskStartTime)}-${TimeHelper.DayTimeToString(task.taskEndTime)}",
@@ -17,34 +23,58 @@ class Task extends StatelessWidget{
         duration = task.duration,
         onDeleteCallback = onDelete;
 
-
-  final EdgeInsetsGeometry outerPadding = EdgeInsets.only(bottom: 10);
-
-  final EdgeInsetsGeometry innerBlockPadding = EdgeInsets.only(left: 10, right: 10, top: 15, bottom: 15);
-
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onLongPress: deleteTask,
-      child: Container(
+    return Slidable(
+      startActionPane: _slidableDeleteButton(),
+      endActionPane: _slidableEditButton(),
+      child: _taskContent(),
+    );
+  }
+
+  Container _taskContent() {
+    return Container(
+      child: Material(
+        color: Colors.black12,
         child: Padding(
-          padding: outerPadding,
-          child: Material(
-            color: Colors.black12,
-            child: Padding(
-              padding: innerBlockPadding,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _taskTime(),
-                  _taskDescription(),
-                  _taskWastedTime(),
-                ],
-              )
-            )
-          ),
-        ),
+          padding: innerBlockPadding,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _taskTime(),
+              _taskDescription(),
+              _taskWastedTime(),
+            ],
+          )
+        )
       ),
+    );
+  }
+
+  ActionPane _slidableEditButton() {
+    return ActionPane(
+        motion: ScrollMotion(),
+        children: [SlidableAction(
+            onPressed: (context) {},
+            backgroundColor: Colors.blue,
+            icon: Icons.edit,
+            label: 'Edit',
+        )]
+    );
+  }
+
+  ActionPane _slidableDeleteButton() {
+    return ActionPane(
+        motion: DrawerMotion(),
+        children: [
+          SlidableAction(
+              flex: 1,
+              backgroundColor: Colors.red,
+              onPressed: (context) { deleteTask(); },
+              icon: Icons.delete,
+              label: 'Delete',
+          )
+        ]
     );
   }
 

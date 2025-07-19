@@ -50,7 +50,10 @@ class _TaskBlockState extends State<TaskBlock> {
     return [
           _blockHeader(),
           for(final TaskData task in widget.tasks)
-            Task(task: task, onDelete: deleteTask),
+            Column(children: [
+              SizedBox(height: 10,),
+              Task(task: task, onDelete: deleteTask),
+            ]),
         ];
   }
 
