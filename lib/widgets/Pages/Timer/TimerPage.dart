@@ -12,6 +12,7 @@ class TimerPage extends StatelessWidget {
     var controller = TimerController(taskInput: textEditingController);
     var taskInputWidget = TaskInput(textEditingController: textEditingController, onPressCallback: controller.onTimerButtonPress);
     var timerWidget = TimerWidget(controller: controller);
+    controller.initializeTimer();
 
     return Container(
         alignment: Alignment.center,

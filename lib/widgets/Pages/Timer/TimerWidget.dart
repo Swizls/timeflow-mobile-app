@@ -29,6 +29,9 @@ class _TimerWidgetState extends State<TimerWidget>{
   }
 
   void updateTimerText(int seconds, int minutes, int hours){
+    if(!mounted)
+      return;
+
     _seconds = seconds;
     _minutes = minutes;
     _hours = hours;
