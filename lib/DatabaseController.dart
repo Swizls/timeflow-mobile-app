@@ -58,8 +58,8 @@ class DatabaseController{
     ];
   }
 
-  static void deleteTask({required int id}) {
-    _database.delete('tasks', where: 'id = ?', whereArgs: [id]);
+  static Future<void> deleteTask({required int id}) async {
+    await _database.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 
   static Future<void> editTask({required TaskData dataModel}) async {

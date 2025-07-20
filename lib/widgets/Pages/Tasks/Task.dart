@@ -1,6 +1,6 @@
 import 'package:fabro_timer/Helpers/TimeHelper.dart';
-import 'package:fabro_timer/Models/TaskModel.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/TaskBlock.dart';
+import 'package:fabro_timer/widgets/Pages/Tasks/TaskContainer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
@@ -8,19 +8,16 @@ import '../../../DataModels/TaskDataModel.dart';
 
 class TaskWidget extends StatefulWidget {
   TaskData task;
-  final TaskBlock taskBlock;
 
-  String timeText;
-  String description;
+  String get timeText => "${TimeHelper.DayTimeToString(task.taskStartTime)}-${TimeHelper.DayTimeToString(task.taskEndTime)}";
+  String get description => task.description;
+
   final ValueChanged<int> onDeleteCallback;
 
   VoidCallback? updateState;
 
-  TaskWidget({super.key, required this.task, required this.taskBlock, required ValueChanged<int> onDelete})
-    : onDeleteCallback = onDelete,
-      timeText = "${TimeHelper.DayTimeToString(task.taskStartTime)}-${TimeHelper.DayTimeToString(task.taskEndTime)}",
-      description = task.description;
-
+  TaskWidget({super.key, required this.task, required ValueChanged<int> onDelete})
+    : onDeleteCallback = onDelete;
   @override
   State<TaskWidget> createState() => _TaskWidgetState();
 }
@@ -37,21 +34,9 @@ class _TaskWidgetState extends State<TaskWidget> {
   );
 
   @override
-  void initState() {
-    super.initState();
-    widget.updateState = updateState;
-  }
-
-  void updateState() async{
-    widget.task = await TaskModel().getTask(widget.task.id);
-    setState(() {
-      widget.timeText = "${TimeHelper.DayTimeToString(widget.task.taskStartTime)}-${TimeHelper.DayTimeToString(widget.task.taskEndTime)}";
-      widget.description = widget.task.description;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
+    TaskContainer.of(context).taskController.onEditListeners.add(_onTaskEdit);
+
     return Slidable(
       startActionPane: _slideableDeleteButton(),
       endActionPane: _slideableEditButton(),
@@ -61,6 +46,16 @@ class _TaskWidgetState extends State<TaskWidget> {
 
   void _deleteTask() {
     widget.onDeleteCallback.call(widget.task.id);
+  }
+
+  void _onTaskEdit(int value) async{
+    if(value != widget.task.id) {
+      return;
+    }
+
+    widget.task = await TaskContainer.of(context).taskController.getTask(value);
+
+    setState(() {});
   }
 
   //WIDGETS
@@ -84,7 +79,7 @@ class _TaskWidgetState extends State<TaskWidget> {
       children: [
         SlidableAction(
           onPressed: (context) {
-            widget.taskBlock.showEditFormDialog(context, widget.task);
+            TaskContainer.of(context).taskController.showTaskEditDialog(context, widget.task);
           },
           backgroundColor: Colors.blue,
           icon: Icons.edit,
@@ -123,5 +118,4 @@ class _TaskWidgetState extends State<TaskWidget> {
   }
 
   Widget _taskDescription() => Expanded(flex: 2, child: Text(widget.description));
-
 }

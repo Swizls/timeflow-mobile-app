@@ -15,8 +15,8 @@ class TaskModel{
     return await DatabaseController.getAllTasks();
   }
 
-  void deleteTask(int id){
-    DatabaseController.deleteTask(id: id);
+  Future<void> deleteTask(int id) async{
+    await DatabaseController.deleteTask(id: id);
   }
 
   Future<void> editTask(TaskData data) async{

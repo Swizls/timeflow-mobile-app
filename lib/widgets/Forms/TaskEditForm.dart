@@ -1,7 +1,5 @@
 import 'package:date_field/date_field.dart';
 import 'package:fabro_timer/Controllers/TaskController.dart';
-import 'package:fabro_timer/Models/TaskModel.dart';
-import 'package:fabro_timer/widgets/Pages/Tasks/TaskBlock.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -9,7 +7,6 @@ import '../../DataModels/TaskDataModel.dart';
 
 class TaskEditForm extends StatefulWidget {
   final TaskData taskData;
-  final TaskBlock taskBlock;
 
   final TaskController taskController;
 
@@ -18,7 +15,7 @@ class TaskEditForm extends StatefulWidget {
   DateTime taskNewStartTime;
   DateTime taskNewEndTime;
 
-  TaskEditForm({super.key, required this.taskData, required this.taskBlock, required this.taskController}) :
+  TaskEditForm({super.key, required this.taskData, required this.taskController}) :
       descriptionTextController = TextEditingController(text: taskData.description),
       taskNewStartTime = taskData.taskStartTime,
       taskNewEndTime = taskData.taskEndTime;

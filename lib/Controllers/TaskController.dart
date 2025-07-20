@@ -1,10 +1,15 @@
 import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import '../DataModels/TaskDataModel.dart';
+import '../widgets/Forms/TaskEditForm.dart';
 import '../widgets/Pages/Tasks/Task.dart';
 
 class TaskController{
   final TaskModel _model;
 
+  List<ValueChanged<int>> onDeleteListeners = [];
+  List<ValueChanged<int>> onEditListeners = [];
   List<TaskWidget> taskWidgets = [];
 
   TaskController() : _model = TaskModel();
@@ -17,14 +22,33 @@ class TaskController{
     return await _model.getTasks();
   }
 
-  void deleteTask(int id){
+  Future<List<TaskData>> getTasksByDate(DateTime date) async {
+    List<TaskData> tasks = await _model.getTasks();
+
+    return tasks.where((element) =>
+        element.taskStartTime.day == date.day
+        && element.taskStartTime.month == date.month
+        && element.taskStartTime.year == date.year).toList();
+  }
+
+  void deleteTask(int id) {
     _model.deleteTask(id);
     taskWidgets.removeWhere((element) => element.task.id == id);
+    for (var calback in onDeleteListeners) {
+      calback.call(id);
+    }
   }
 
   void editTask(TaskData editedTask) async{
     await _model.editTask(editedTask);
-    TaskWidget widget = taskWidgets.where((e) => e.task.id == editedTask.id).first;
-    widget.updateState?.call();
+    for (var callback in onEditListeners) {
+      callback.call(editedTask.id);
+    }
+  }
+
+  void showTaskEditDialog(BuildContext context, TaskData task){
+    showDialog(context: context, builder: (context) {
+      return TaskEditForm(taskData: task, taskController: this,);
+    });
   }
 }
