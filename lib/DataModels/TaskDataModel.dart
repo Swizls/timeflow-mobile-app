@@ -11,7 +11,7 @@ class TaskData{
   const TaskData({required this.id, required this.description, required this.taskStartTime, required this.taskEndTime});
 
   Map<String, Object?> toMap(){
-    return {'description': description, 'taskStartTime': taskStartTime.millisecondsSinceEpoch, 'taskEndTime': taskEndTime.millisecondsSinceEpoch};
+    return {'id': id, 'description': description, 'taskStartTime': taskStartTime.millisecondsSinceEpoch, 'taskEndTime': taskEndTime.millisecondsSinceEpoch};
   }
 
   static FutureOr<TaskData> fromMap(Map<String, Object?> value) {

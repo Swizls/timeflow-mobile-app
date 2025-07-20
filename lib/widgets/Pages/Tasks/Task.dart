@@ -12,12 +12,12 @@ class TaskWidget extends StatefulWidget {
 
   String timeText;
   String description;
-  final ValueChanged<int> _onDeleteCallback;
+  final ValueChanged<int> onDeleteCallback;
 
   VoidCallback? updateState;
 
   TaskWidget({super.key, required this.task, required this.taskBlock, required ValueChanged<int> onDelete})
-    : _onDeleteCallback = onDelete,
+    : onDeleteCallback = onDelete,
       timeText = "${TimeHelper.DayTimeToString(task.taskStartTime)}-${TimeHelper.DayTimeToString(task.taskEndTime)}",
       description = task.description;
 
@@ -60,7 +60,7 @@ class _TaskWidgetState extends State<TaskWidget> {
   }
 
   void _deleteTask() {
-    widget._onDeleteCallback.call(widget.task.id);
+    widget.onDeleteCallback.call(widget.task.id);
   }
 
   //WIDGETS

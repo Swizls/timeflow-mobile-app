@@ -9,16 +9,17 @@ class TaskController{
 
   TaskController() : _model = TaskModel();
 
-  Future<TaskData> getTask(int id) async{
+  Future<TaskData> getTask(int id) async {
     return await _model.getTask(id);
   }
 
-  Future<List<TaskData>> getTasks() async{
+  Future<List<TaskData>> getTasks() async {
     return await _model.getTasks();
   }
 
   void deleteTask(int id){
     _model.deleteTask(id);
+    taskWidgets.removeWhere((element) => element.task.id == id);
   }
 
   void editTask(TaskData editedTask) async{

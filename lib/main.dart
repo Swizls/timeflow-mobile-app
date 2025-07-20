@@ -16,17 +16,23 @@ void main() async {
   await databaseController.create();
 
   if(kIsWeb) {
-    DatabaseController.insertTask(dataModel: TaskData(id: 100,
-        description: "Test",
+    await DatabaseController.insertTask(dataModel: TaskData(id: -1,
+        description: "Test 1",
         taskStartTime: DateTime(1970, 1, 1, 1, 1),
         taskEndTime: DateTime(1970, 1, 1, 2, 1)
     ));
-    DatabaseController.insertTask(dataModel: TaskData(id: 100,
-        description: "Test",
+    await DatabaseController.insertTask(dataModel: TaskData(id: 100,
+        description: "Test 2",
         taskStartTime: DateTime(1970, 1, 3, 1, 1),
         taskEndTime: DateTime(1970, 1, 3, 3, 54)
     ));
   }
+
+  var tasks = await DatabaseController.getAllTasks();
+
+  tasks.forEach((element) {
+    print(element.toMap());
+  });
 
   runApp(const App());
 }

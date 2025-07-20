@@ -30,14 +30,18 @@ class TaskContainer extends StatelessWidget{
               groupedTasks.putIfAbsent(date, () => []).add(task);
             }
             return ListView(
-              children: [
-                for (final date in groupedTasks.keys.toList())
-                  TaskBlock(tasks: groupedTasks[date]!, taskController: taskController),
-              ],
+              children: _createTaskBlocks(groupedTasks, taskController),
             );
           }
         ),
       )
     );
+  }
+
+  List<Widget> _createTaskBlocks(Map<DateTime, List<TaskData>> groupedTasks, TaskController taskController) {
+    return [
+      for (final date in groupedTasks.keys.toList())
+        TaskBlock(tasks: groupedTasks[date]!, taskController: taskController),
+    ];
   }
 }

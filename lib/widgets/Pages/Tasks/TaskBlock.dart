@@ -9,20 +9,19 @@ import 'package:flutter/material.dart';
 class TaskBlock extends StatefulWidget{
   static const int SALARY_RATE = 8;
 
-  List<TaskData> tasks;
-
   final TaskController taskController;
+  List<TaskWidget> taskWidgets = [];
 
-  String get taskBlockDate => TimeHelper.DateToString(tasks[0].taskStartTime);
+  final String taskBlockDate;
 
-  TaskBlock({super.key, required this.tasks, required this.taskController}) {
-    List<TaskWidget> taskWidgets = [];
-
+  TaskBlock({super.key, required List<TaskData> tasks, required this.taskController}) :
+    taskBlockDate = TimeHelper.DateToString(tasks[0].taskStartTime)
+  {
     for(var task in tasks) {
       var widget = TaskWidget(task: task, taskBlock: this, onDelete: taskController.deleteTask);
       taskWidgets.add(widget);
+      taskController.taskWidgets.add(widget);
     }
-    taskController.taskWidgets = taskWidgets;
   }
 
   @override
@@ -63,17 +62,14 @@ class _TaskBlockState extends State<TaskBlock> {
 
   double _countDayHours(){
     double hours = 0;
-    for(var task in widget.tasks)
-      hours += task.taskEndTime.difference(task.taskStartTime).inMinutes / 60;
+    for(var taskWidget in widget.taskController.taskWidgets)
+      hours += taskWidget.task.taskEndTime.difference(taskWidget.task.taskStartTime).inMinutes / 60;
 
     return hours;
   }
 
   void deleteTask(int taskID) {
     widget.taskController.deleteTask(taskID);
-
-    widget.tasks.removeWhere((element) => element.id == taskID);
-
     setState(() {});
   }
 
@@ -82,7 +78,7 @@ class _TaskBlockState extends State<TaskBlock> {
   List<Widget> _blockContent() {
     return [
           _blockHeader(),
-          for(final TaskWidget taskWidget in widget.taskController.taskWidgets)
+          for(final TaskWidget taskWidget in widget.taskWidgets)
             Column(children: [
               SizedBox(height: 10,),
               taskWidget,

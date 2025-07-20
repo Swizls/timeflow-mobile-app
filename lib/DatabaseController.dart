@@ -26,8 +26,8 @@ class DatabaseController{
 
   static Future<void> insertTask({required TaskData dataModel}) async {
     var mappedData = dataModel.toMap();
+    mappedData.remove("id");
     await _database.insert('tasks', mappedData, conflictAlgorithm: ConflictAlgorithm.replace);
-    print("Task inserted; ${mappedData}");
   }
 
   static Future<List<TaskData>> getAllTasks() async {
