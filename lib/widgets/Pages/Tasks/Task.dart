@@ -1,22 +1,34 @@
-import 'package:date_field/date_field.dart';
 import 'package:fabro_timer/Helpers/TimeHelper.dart';
+import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/widgets/Pages/Tasks/TaskBlock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:intl/intl.dart';
-import 'package:path/path.dart';
 
 import '../../../DataModels/TaskDataModel.dart';
-import '../../Forms/TaskEditForm.dart';
 
-class Task extends StatelessWidget {
-  final TaskData task;
-  final String timeText;
-  final String description;
-  final Duration duration;
-  final ValueChanged<int> onDeleteCallback;
+class TaskWidget extends StatefulWidget {
+  TaskData task;
+  final TaskBlock taskBlock;
 
+  String timeText;
+  String description;
+  final ValueChanged<int> _onDeleteCallback;
+
+  VoidCallback? updateState;
+
+  TaskWidget({super.key, required this.task, required this.taskBlock, required ValueChanged<int> onDelete})
+    : _onDeleteCallback = onDelete,
+      timeText = "${TimeHelper.DayTimeToString(task.taskStartTime)}-${TimeHelper.DayTimeToString(task.taskEndTime)}",
+      description = task.description;
+
+  @override
+  State<TaskWidget> createState() => _TaskWidgetState();
+}
+
+class _TaskWidgetState extends State<TaskWidget> {
   //STYLE
   final EdgeInsetsGeometry outerPadding = EdgeInsets.only(top: 10);
+
   final EdgeInsetsGeometry innerBlockPadding = EdgeInsets.only(
     left: 10,
     right: 10,
@@ -24,50 +36,55 @@ class Task extends StatelessWidget {
     bottom: 15,
   );
 
-  Task({super.key, required TaskData task, required ValueChanged<int> onDelete})
-    : task = task,
-      timeText =
-          "${TimeHelper.DayTimeToString(task.taskStartTime)}-${TimeHelper.DayTimeToString(task.taskEndTime)}",
-      description = task.description,
-      duration = task.duration,
-      onDeleteCallback = onDelete;
+  @override
+  void initState() {
+    super.initState();
+    widget.updateState = updateState;
+  }
+
+  void updateState() async{
+    widget.task = await TaskModel().getTask(widget.task.id);
+    setState(() {
+      widget.timeText = "${TimeHelper.DayTimeToString(widget.task.taskStartTime)}-${TimeHelper.DayTimeToString(widget.task.taskEndTime)}";
+      widget.description = widget.task.description;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Slidable(
-      startActionPane: _slidableDeleteButton(),
-      endActionPane: _slidableEditButton(),
+      startActionPane: _slideableDeleteButton(),
+      endActionPane: _slideableEditButton(),
       child: _taskContent(),
     );
   }
 
-  Container _taskContent() {
-    return Container(
-      child: Material(
-        color: Colors.black12,
-        child: Padding(
-          padding: innerBlockPadding,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [_taskTime(), _taskDescription(), _taskWastedTime()],
-          ),
+  void _deleteTask() {
+    widget._onDeleteCallback.call(widget.task.id);
+  }
+
+  //WIDGETS
+
+  Widget _taskContent() {
+    return Material(
+      color: Colors.black12,
+      child: Padding(
+        padding: innerBlockPadding,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [_taskTime(), _taskDescription(), _taskWastedTime()],
         ),
       ),
     );
   }
 
-  ActionPane _slidableEditButton() {
+  ActionPane _slideableEditButton() {
     return ActionPane(
       motion: ScrollMotion(),
       children: [
         SlidableAction(
           onPressed: (context) {
-            showDialog(
-              context: context,
-              builder: (context) {
-                return TaskEditForm(task: task);
-              },
-            );
+            widget.taskBlock.showEditFormDialog(context, widget.task);
           },
           backgroundColor: Colors.blue,
           icon: Icons.edit,
@@ -77,7 +94,7 @@ class Task extends StatelessWidget {
     );
   }
 
-  ActionPane _slidableDeleteButton() {
+  ActionPane _slideableDeleteButton() {
     return ActionPane(
       motion: DrawerMotion(),
       children: [
@@ -85,7 +102,7 @@ class Task extends StatelessWidget {
           flex: 1,
           backgroundColor: Colors.red,
           onPressed: (context) {
-            deleteTask();
+            _deleteTask();
           },
           icon: Icons.delete,
           label: 'Delete',
@@ -95,21 +112,16 @@ class Task extends StatelessWidget {
   }
 
   Widget _taskTime() {
-    return SizedBox(width: 90, child: Text(timeText));
+    return SizedBox(width: 90, child: Text(widget.timeText));
   }
 
   Widget _taskWastedTime() {
     return SizedBox(
       width: 50,
-      child: Text("${TimeHelper.DurationToString(task.duration)}"),
+      child: Text(TimeHelper.DurationToString(widget.task.duration)),
     );
   }
 
-  Widget _taskDescription() => Expanded(flex: 2, child: Text(description));
+  Widget _taskDescription() => Expanded(flex: 2, child: Text(widget.description));
 
-  void deleteTask() {
-    onDeleteCallback.call(task.id);
-  }
 }
-
-

@@ -6,6 +6,10 @@ class TaskModel{
       var data = TaskData(id: 0, description: description, taskStartTime: taskStartTime, taskEndTime: taskEndTime);
       DatabaseController.insertTask(dataModel: data);
   }
+
+  Future<TaskData> getTask(int id) async{
+    return await DatabaseController.getTask(id);
+  }
     
   Future<List<TaskData>> getTasks() async {
     return await DatabaseController.getAllTasks();
@@ -15,7 +19,7 @@ class TaskModel{
     DatabaseController.deleteTask(id: id);
   }
 
-  void editTask(TaskData data){
-    DatabaseController.editTask(dataModel: data);
+  Future<void> editTask(TaskData data) async{
+    await DatabaseController.editTask(dataModel: data);
   }
 }

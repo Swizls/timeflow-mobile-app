@@ -62,9 +62,13 @@ class DatabaseController{
     _database.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 
-  static void editTask({required TaskData dataModel}) {
+  static Future<void> editTask({required TaskData dataModel}) async {
     var mappedData = dataModel.toMap();
     mappedData.addAll({'id': dataModel.id});
     _database.update('tasks', mappedData, where: 'id = ?', whereArgs: [dataModel.id]);
+  }
+
+  static Future<TaskData> getTask(int id) async {
+    return await _database.query('tasks', where: 'id = ?', whereArgs: [id]).then((value) => TaskData.fromMap(value[0]));
   }
 }

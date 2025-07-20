@@ -1,5 +1,7 @@
 import 'package:date_field/date_field.dart';
+import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/widgets/Pages/Tasks/TaskBlock.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -7,55 +9,55 @@ import '../../DataModels/TaskDataModel.dart';
 
 class TaskEditForm extends StatefulWidget {
   final TaskData taskData;
+  final TaskBlock taskBlock;
+
+  final TaskController taskController;
+
   final TextEditingController descriptionTextController;
 
   DateTime taskNewStartTime;
   DateTime taskNewEndTime;
 
-  TaskEditForm({super.key, required task}) :
-      taskData = task,
-      descriptionTextController = TextEditingController(text: task.description),
-      taskNewStartTime = task.taskStartTime,
-      taskNewEndTime = task.taskEndTime;
+  TaskEditForm({super.key, required this.taskData, required this.taskBlock, required this.taskController}) :
+      descriptionTextController = TextEditingController(text: taskData.description),
+      taskNewStartTime = taskData.taskStartTime,
+      taskNewEndTime = taskData.taskEndTime;
 
   @override
   State<TaskEditForm> createState() => _TaskEditFormState();
 }
 
 class _TaskEditFormState extends State<TaskEditForm> {
-  final TaskModel model = TaskModel();
-
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text("Edit Task"),
-      content: SizedBox(
-        height: 200,
-        width: 350,
-        child: Column(
-          children: [
-            Row(
-              children: [
-                _timePicker(widget.taskNewStartTime, 'Start time', (value) {
-                  setState(() {
+      content: Form(
+        autovalidateMode: AutovalidateMode.always,
+        child: SizedBox(
+          width: 250,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  _timePicker(widget.taskNewStartTime, 'Start time', (value) {
                     widget.taskNewStartTime = value!;
-                  });
-                }),
-                SizedBox(width: 10),
-                Text(':'),
-                SizedBox(width: 10),
-                _timePicker(widget.taskNewEndTime, 'End time', (value) {
-                  setState(() {
+                  }),
+                  SizedBox(width: 10),
+                  Text(':'),
+                  SizedBox(width: 10),
+                  _timePicker(widget.taskNewEndTime, 'End time', (value) {
                     widget.taskNewEndTime = value!;
-                  });
-                }),
-              ],
-            ),
-            SizedBox(height: 20),
-            _descriptionTextField('Description'),
-            SizedBox(height: 50),
-            _buttons(context),
-          ],
+                  }),
+                ],
+              ),
+              SizedBox(height: 20),
+              _descriptionTextField('Description'),
+              SizedBox(height: 20),
+              _buttons(context),
+            ],
+          ),
         ),
       ),
     );
@@ -77,14 +79,14 @@ class _TaskEditFormState extends State<TaskEditForm> {
 
   //WIDGETS
 
-  Widget _timePicker(DateTime date, String label, Function(DateTime? value) callback) {
+  Widget _timePicker(DateTime date, String label, ValueChanged<DateTime?> onChanged) {
     return Expanded(
       child: DateTimeFormField(
         mode: DateTimeFieldPickerMode.time,
         initialValue: date,
         dateFormat: DateFormat.Hm(),
         decoration: InputDecoration(labelText: label),
-        onChanged: callback
+        onChanged: onChanged,
       ),
     );
   }
@@ -117,7 +119,7 @@ class _TaskEditFormState extends State<TaskEditForm> {
             foregroundColor: WidgetStateProperty.all(Colors.black),
           ),
           onPressed: () {
-            model.editTask(_getFormData());
+            widget.taskController.editTask(_getFormData());
             _closeDialog(context);
           },
           child: Text("Save"),
