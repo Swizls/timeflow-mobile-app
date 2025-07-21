@@ -1,5 +1,4 @@
 import 'package:fabro_timer/Models/TaskModel.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../DataModels/TaskDataModel.dart';
 import '../widgets/Forms/TaskEditForm.dart';
@@ -42,7 +41,7 @@ class TaskController{
   void editTask(TaskData editedTask) async{
     await _model.editTask(editedTask);
     for (var callback in onEditListeners) {
-      callback.call(editedTask.id);
+      callback.call(editedTask.id!);
     }
   }
 

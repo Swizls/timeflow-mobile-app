@@ -1,5 +1,4 @@
 import 'package:fabro_timer/Helpers/TimeHelper.dart';
-import 'package:fabro_timer/widgets/Pages/Tasks/TaskBlock.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/TaskContainer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -45,7 +44,7 @@ class _TaskWidgetState extends State<TaskWidget> {
   }
 
   void _deleteTask() {
-    widget.onDeleteCallback.call(widget.task.id);
+    widget.onDeleteCallback.call(widget.task.id!);
   }
 
   void _onTaskEdit(int value) async{
