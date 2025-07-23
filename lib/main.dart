@@ -30,10 +30,6 @@ void main() async {
 
   var tasks = await DatabaseController.getAllTasks();
 
-  tasks.forEach((element) {
-    print(element.toMap());
-  });
-
   runApp(const App());
 }
 

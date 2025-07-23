@@ -1,8 +1,6 @@
 import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 import 'package:fabro_timer/Helpers/TimeHelper.dart';
-import 'package:fabro_timer/Models/TaskModel.dart';
-import 'package:fabro_timer/widgets/Forms/TaskEditForm.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/Task.dart';
 import 'package:flutter/material.dart';
 
@@ -53,14 +51,16 @@ class _TaskBlockState extends State<TaskBlock> {
 
   double _countDayHours() {
     double hours = 0;
-    for (var taskWidget in widget.tasks)
-      hours +=
-          taskWidget.taskEndTime
-              .difference(taskWidget.taskStartTime)
-              .inMinutes /
-          60;
 
-    return hours;
+    DateTime startHour = widget.tasks
+        .map((task) => task.taskStartTime)
+        .reduce((a, b) => a.isBefore(b) ? a : b);
+
+    DateTime lastHour = widget.tasks
+        .map((task) => task.taskEndTime)
+        .reduce((a, b) => b.isAfter(a) ? b : a);
+
+    return lastHour.difference(startHour).inMinutes / 60;
   }
 
   void _deleteTask(int taskID) {
