@@ -29,9 +29,12 @@ class _TaskBlockState extends State<TaskBlock> {
 
   @override
   Widget build(BuildContext context) {
-    TaskContainer.of(
+    TaskController controller = TaskContainer.of(
       context,
-    ).taskController.onDeleteListeners.add(onTaskDelete);
+    ).taskController;
+
+    controller.onDeleteListeners.add(onTaskDelete);
+    controller.onTaskAdd.add(onTaskAdd);
 
     dayCountedHours = _countDayHours();
     return Padding(
@@ -60,8 +63,20 @@ class _TaskBlockState extends State<TaskBlock> {
     return hours;
   }
 
-  void deleteTask(int taskID) {
+  void _deleteTask(int taskID) {
     TaskContainer.of(context).taskController.deleteTask(taskID);
+  }
+
+  void _addTask() {
+    var data = TaskData(description: "test", taskStartTime: DateTime.now(), taskEndTime: DateTime.now());
+    TaskContainer.of(context).taskController.addTask(data);
+  }
+
+  //CALLBACKS
+
+  void onTaskAdd() async {
+    widget.tasks = await TaskContainer.of(context).taskController.getTasksByDate(widget.taskBlockDate);
+    setState(() {});
   }
 
   void onTaskDelete(int value) {
@@ -75,20 +90,6 @@ class _TaskBlockState extends State<TaskBlock> {
   }
 
   //WIDGETS
-
-  Widget _blockContent() {
-    List<Widget> widgets = [];
-
-    widgets.add(_blockHeader());
-
-    for (TaskData task in widget.tasks) {
-      TaskWidget taskWidget = TaskWidget(task: task, onDelete: deleteTask);
-      TaskContainer.of(context).taskController.taskWidgets.add(taskWidget);
-      widgets.add(taskWidget);
-    }
-
-    return Column(children: widgets);
-  }
 
   Widget _blockHeader() {
     return Padding(
@@ -109,7 +110,7 @@ class _TaskBlockState extends State<TaskBlock> {
                   padding: WidgetStateProperty.all(EdgeInsets.all(10)),
                   shape: WidgetStateProperty.all(CircleBorder()),
                 ),
-                onPressed: () {},
+                onPressed: _addTask,
               ),
               Row(
                 children: [
@@ -125,5 +126,19 @@ class _TaskBlockState extends State<TaskBlock> {
         ],
       ),
     );
+  }
+
+  Widget _blockContent() {
+    List<Widget> widgets = [];
+
+    widgets.add(_blockHeader());
+
+    for (TaskData task in widget.tasks) {
+      TaskWidget taskWidget = TaskWidget(task: task, onDelete: _deleteTask);
+      TaskContainer.of(context).taskController.taskWidgets.add(taskWidget);
+      widgets.add(taskWidget);
+    }
+
+    return Column(children: widgets);
   }
 }

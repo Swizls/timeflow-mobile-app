@@ -7,11 +7,19 @@ import '../widgets/Pages/Tasks/Task.dart';
 class TaskController{
   final TaskModel _model;
 
+  List<VoidCallback> onTaskAdd = [];
   List<ValueChanged<int>> onDeleteListeners = [];
   List<ValueChanged<int>> onEditListeners = [];
   List<TaskWidget> taskWidgets = [];
 
   TaskController() : _model = TaskModel();
+
+  Future<void> addTask(TaskData data) async{
+    await _model.saveTask(data);
+    for (var element in onTaskAdd) {
+      element.call();
+    }
+  }
 
   Future<TaskData> getTask(int id) async {
     return await _model.getTask(id);
