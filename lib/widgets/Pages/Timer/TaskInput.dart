@@ -1,12 +1,12 @@
+import 'package:fabro_timer/Controllers/TimerController.dart';
 import 'package:flutter/material.dart';
 
 class TaskInput extends StatefulWidget {
+  final TimerController timerController;
   final TextEditingController textEditingController;
   final VoidCallback onPressCallback;
 
-  TaskInput({super.key, required TextEditingController textEditingController, required VoidCallback onPressCallback}) :
-    this.textEditingController = textEditingController,
-    this.onPressCallback = onPressCallback;
+  TaskInput({super.key, required this.textEditingController, required this.timerController, required this.onPressCallback});
 
   @override
   State<TaskInput> createState() => _TaskInputState();
@@ -25,7 +25,6 @@ class _TaskInputState extends State<TaskInput> {
   final Icon pauseIcon = Icon(Icons.pause);
 
   late Icon _buttonIcon = playIcon;
-  bool _isTimerStarted = false;
 
   @override
   void initState(){
@@ -34,12 +33,11 @@ class _TaskInputState extends State<TaskInput> {
   }
 
   void onButtonPress(){
-    _isTimerStarted = !_isTimerStarted;
-    if(_isTimerStarted) {
-      _buttonIcon = Icon(Icons.pause);
+    if(widget.timerController.isTimerStarted) {
+      _buttonIcon = Icon(Icons.play_arrow);
     }
     else {
-      _buttonIcon = Icon(Icons.play_arrow);
+      _buttonIcon = Icon(Icons.stop);
     }
 
     widget.onPressCallback.call();

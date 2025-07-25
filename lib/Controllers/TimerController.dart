@@ -18,6 +18,7 @@ class TimerController {
   TimerUpdateCallback? _onUpdate;
 
   Duration get difference => DateTime.now().difference(_countTimeStart!);
+
   bool get isTimerStarted => _isTimerStarted;
 
   TimerController({required TextEditingController taskInput}) :
