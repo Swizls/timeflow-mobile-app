@@ -104,13 +104,17 @@ class _TaskEditFormState extends State<TaskEditForm> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        TextButton(
+        IconButton(
+          icon: Icon(Icons.cancel_outlined),
           onPressed: () {
             _closeDialog(context);
           },
-          child: Text("Cancel"),
+          style: ButtonStyle(
+            foregroundColor: WidgetStateProperty.all(Colors.white),
+          ),
         ),
-        TextButton(
+        IconButton(
+          icon: Icon(Icons.save),
           style: ButtonStyle(
             backgroundColor: WidgetStateProperty.all(Colors.white),
             foregroundColor: WidgetStateProperty.all(Colors.black),
@@ -119,7 +123,6 @@ class _TaskEditFormState extends State<TaskEditForm> {
             widget.taskController.editTask(_getFormData());
             _closeDialog(context);
           },
-          child: Text("Save"),
         ),
       ],
     );
