@@ -22,8 +22,8 @@ void main() async {
   if(kIsWeb) {
     await DatabaseController.insertTask(dataModel: TaskData(id: -1,
         description: "Test 1",
-        taskStartTime: DateTime(1970, 1, 1, 1, 1),
-        taskEndTime: DateTime(1970, 1, 1, 2, 1)
+        taskStartTime: DateTime(2025, 4, 1, 1, 1),
+        taskEndTime: DateTime(2025, 4, 1, 2, 1)
     ));
     await DatabaseController.insertTask(dataModel: TaskData(id: 100,
         description: "Test 2",
@@ -35,6 +35,11 @@ void main() async {
         description: "Test 2",
         taskStartTime: DateTime(2025, 7, 24, 8),
         taskEndTime: DateTime(2025, 7, 24, 13, 54)
+    ));
+    await DatabaseController.insertTask(dataModel: TaskData(id: 100,
+        description: "Test 2",
+        taskStartTime: DateTime(2025, 7, 2, 8),
+        taskEndTime: DateTime(2025, 7, 2, 13, 54)
     ));
     await DatabaseController.insertTask(dataModel: TaskData(id: 100,
         description: "Test 2",
