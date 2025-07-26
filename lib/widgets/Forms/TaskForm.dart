@@ -7,14 +7,11 @@ import 'package:intl/intl.dart';
 import '../../DataModels/TaskDataModel.dart';
 
 class TaskForm extends StatefulWidget {
-  TaskData taskData;
+  final TaskData taskData;
 
   final TaskController taskController;
   final TextEditingController descriptionTextController;
   final IFormInteractionStrategy strategy;
-
-  DateTime? taskNewStartTime;
-  DateTime? taskNewEndTime;
 
   TaskForm({super.key, required this.taskData, required this.taskController, required, required this.strategy}) :
       descriptionTextController = TextEditingController(text: taskData.description);
@@ -24,6 +21,17 @@ class TaskForm extends StatefulWidget {
 }
 
 class _TaskFormState extends State<TaskForm> {
+
+  DateTime taskNewStartTime = DateTime.now();
+  DateTime taskNewEndTime = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    taskNewStartTime = widget.taskData.taskStartTime;
+    taskNewEndTime = widget.taskData.taskEndTime;
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -38,13 +46,13 @@ class _TaskFormState extends State<TaskForm> {
               Row(
                 children: [
                   _timePicker(widget.taskData.taskStartTime, 'Start time', (value) {
-                    widget.taskNewStartTime = value!;
+                    taskNewStartTime = value!;
                   }),
                   SizedBox(width: 10),
                   Text(':'),
                   SizedBox(width: 10),
                   _timePicker(widget.taskData.taskEndTime, 'End time', (value) {
-                    widget.taskNewEndTime = value!;
+                    taskNewEndTime = value!;
                   }),
                 ],
               ),
@@ -66,8 +74,8 @@ class _TaskFormState extends State<TaskForm> {
 
   TaskData getFormData(){
     String description = widget.descriptionTextController.text;
-    DateTime taskStartTime = widget.taskNewStartTime ?? widget.taskData.taskStartTime;
-    DateTime taskEndTime = widget.taskNewEndTime ?? widget.taskData.taskEndTime;
+    DateTime taskStartTime = taskNewStartTime;
+    DateTime taskEndTime = taskNewEndTime;
 
     return TaskData(
         id: widget.taskData.id,

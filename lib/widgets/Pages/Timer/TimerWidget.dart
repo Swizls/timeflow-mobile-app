@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:fabro_timer/Controllers/TimerController.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

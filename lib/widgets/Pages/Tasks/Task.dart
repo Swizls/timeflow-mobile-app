@@ -1,6 +1,5 @@
 import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/Helpers/TimeHelper.dart';
-import 'package:fabro_timer/widgets/Pages/Tasks/TaskContainer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
@@ -10,7 +9,7 @@ class TaskWidget extends StatefulWidget {
   TaskData task;
   final TaskController taskController;
 
-  String get timeText => "${TimeHelper.DayTimeToString(task.taskStartTime)}-${TimeHelper.DayTimeToString(task.taskEndTime)}";
+  String get timeText => "${TimeHelper.dayTimeToString(task.taskStartTime)}-${TimeHelper.dayTimeToString(task.taskEndTime)}";
   String get description => task.description;
 
   final ValueChanged<int> onDeleteCallback;
@@ -114,7 +113,7 @@ class _TaskWidgetState extends State<TaskWidget> {
   Widget _taskWastedTime() {
     return SizedBox(
       width: 50,
-      child: Text(TimeHelper.DurationToString(widget.task.duration)),
+      child: Text(TimeHelper.durationToString(widget.task.duration)),
     );
   }
 

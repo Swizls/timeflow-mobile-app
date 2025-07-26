@@ -8,7 +8,7 @@ class TaskBlock extends StatefulWidget {
   static const int SALARY_RATE_PER_HOUR = 8;
   static const int WORK_START_HOUR = 8;
 
-  List<TaskData> tasks;
+  final List<TaskData> tasks;
   final TaskController taskController;
   final DateTime taskBlockDate;
 
@@ -72,7 +72,7 @@ class _TaskBlockState extends State<TaskBlock> {
   //CALLBACKS
 
   void onTaskAdd() async {
-    widget.tasks = await widget.taskController.getTasksByDate(widget.taskBlockDate);
+    widget.tasks.addAll(await widget.taskController.getTasksByDate(widget.taskBlockDate));
     setState(() {
       dayCountedHours = _countDayHours();
     });
@@ -100,7 +100,7 @@ class _TaskBlockState extends State<TaskBlock> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(TimeHelper.DateToString(widget.taskBlockDate), style: style),
+              Text(TimeHelper.dateToString(widget.taskBlockDate), style: style),
               IconButton(
                 icon: Icon(Icons.add),
                 style: ButtonStyle(

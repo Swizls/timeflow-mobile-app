@@ -19,15 +19,13 @@ void main() {
     // Build our app and trigger a frame.
     await tester.pumpWidget(
       MaterialApp(
-        home: Container(
-          child: StatefulBuilder(
-            builder: (context, setState) {
-              return TaskBlock(
-                tasks: [task],
-                taskController: taskController,
-              );
-            },
-          ),
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            return TaskBlock(
+              tasks: [task],
+              taskController: taskController,
+            );
+          },
         ),
       ),
     );

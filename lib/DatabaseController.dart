@@ -20,8 +20,6 @@ class DatabaseController{
       },
       version: 1,
     );
-
-    print("Database is initialized");
   }
 
   static Future<void> insertTask({required TaskData dataModel}) async {
