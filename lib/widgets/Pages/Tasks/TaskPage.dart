@@ -49,6 +49,7 @@ class _TaskPageState extends State<TaskPage> {
                 }
 
                 taskBlocks = _createTaskBlocks(groupedTasks, context);
+                taskBlocks.sort((a, b) => b.taskBlockDate.compareTo(a.taskBlockDate));
 
                 return ListView(
                   children: taskBlocks,
