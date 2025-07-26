@@ -51,6 +51,9 @@ class _TaskBlockState extends State<TaskBlock> {
   }
 
   double _countDayHours() {
+    if(widget.tasks.isEmpty)
+      return 0;
+
     DateTime startHour = widget.tasks
         .map((task) => task.taskStartTime)
         .reduce((a, b) => a.isBefore(b) ? a : b);
@@ -130,11 +133,11 @@ class _TaskBlockState extends State<TaskBlock> {
     widgets.add(_blockHeader());
 
     for (TaskData task in widget.tasks) {
-      TaskWidget taskWidget = TaskWidget(task: task, onDelete: _deleteTask);
+      TaskWidget taskWidget = TaskWidget(task: task, taskController: widget.taskController, onDelete: _deleteTask);
       widget.taskController.taskWidgets.add(taskWidget);
       widgets.add(taskWidget);
     }
 
-    return Column(children: widgets);
+    return SingleChildScrollView(child: Column(children: widgets));
   }
 }

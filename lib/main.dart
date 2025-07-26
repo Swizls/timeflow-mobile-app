@@ -1,4 +1,5 @@
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
+import 'package:fabro_timer/Models/TaskModel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fabro_timer/DatabaseController.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/TaskPage.dart';
@@ -53,7 +54,7 @@ class App extends StatelessWidget {
           appBar: AppBar(centerTitle: true, title: Text(title)),
           body: TabBarView(children: [
             TimerPage(),
-            TaskPage(taskController: TaskController()),
+            TaskPage(taskController: TaskController(TaskModel())),
           ]),
           bottomNavigationBar: TabBar(
             dividerHeight: 0,

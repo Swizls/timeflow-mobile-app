@@ -1,3 +1,4 @@
+import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/Helpers/TimeHelper.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/TaskContainer.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import '../../../DataModels/TaskDataModel.dart';
 
 class TaskWidget extends StatefulWidget {
   TaskData task;
+  final TaskController taskController;
 
   String get timeText => "${TimeHelper.DayTimeToString(task.taskStartTime)}-${TimeHelper.DayTimeToString(task.taskEndTime)}";
   String get description => task.description;
@@ -15,7 +17,7 @@ class TaskWidget extends StatefulWidget {
 
   VoidCallback? updateState;
 
-  TaskWidget({super.key, required this.task, required ValueChanged<int> onDelete})
+  TaskWidget({super.key, required this.task, required this.taskController, required ValueChanged<int> onDelete})
     : onDeleteCallback = onDelete;
   @override
   State<TaskWidget> createState() => _TaskWidgetState();
@@ -34,7 +36,7 @@ class _TaskWidgetState extends State<TaskWidget> {
 
   @override
   Widget build(BuildContext context) {
-    TaskContainer.of(context).taskController.onEditListeners.add(_onTaskEdit);
+    widget.taskController.onEditListeners.add(_onTaskEdit);
 
     return Slidable(
       startActionPane: _slideableDeleteButton(),
@@ -52,7 +54,7 @@ class _TaskWidgetState extends State<TaskWidget> {
       return;
     }
 
-    widget.task = await TaskContainer.of(context).taskController.getTask(value);
+    widget.task = await widget.taskController.getTask(value);
 
     setState(() {});
   }
@@ -78,7 +80,7 @@ class _TaskWidgetState extends State<TaskWidget> {
       children: [
         SlidableAction(
           onPressed: (context) {
-            TaskContainer.of(context).taskController.showTaskEditDialog(context, widget.task);
+            widget.taskController.showTaskEditDialog(context, widget.task);
           },
           backgroundColor: Colors.blue,
           icon: Icons.edit,

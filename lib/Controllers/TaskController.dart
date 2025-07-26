@@ -14,7 +14,7 @@ class TaskController{
   List<ValueChanged<int>> onEditListeners = [];
   List<TaskWidget> taskWidgets = [];
 
-  TaskController() : _model = TaskModel();
+  TaskController(this._model);
 
   Future<void> addTask(TaskData data) async{
     await _model.saveTask(data);
