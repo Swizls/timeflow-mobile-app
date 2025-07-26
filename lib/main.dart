@@ -28,8 +28,6 @@ void main() async {
     ));
   }
 
-  var tasks = await DatabaseController.getAllTasks();
-
   runApp(const App());
 }
 

@@ -1,7 +1,9 @@
 import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/widgets/Forms/FormInteractionStrategies/AddTaskStrategy.dart';
 import 'package:flutter/material.dart';
 import '../DataModels/TaskDataModel.dart';
-import '../widgets/Forms/TaskEditForm.dart';
+import '../widgets/Forms/FormInteractionStrategies/EditTaskStrategy.dart';
+import '../widgets/Forms/TaskForm.dart';
 import '../widgets/Pages/Tasks/Task.dart';
 
 class TaskController{
@@ -55,7 +57,15 @@ class TaskController{
 
   void showTaskEditDialog(BuildContext context, TaskData task){
     showDialog(context: context, builder: (context) {
-      return TaskEditForm(taskData: task, taskController: this,);
+      return TaskForm(taskData: task, taskController: this, strategy: EditTaskStrategy(task, this));
+    });
+  }
+
+  void showTaskAddDialog(BuildContext context){
+    var task = TaskData.empty();
+
+    showDialog(context: context, builder: (context) {
+      return TaskForm(taskData: task, taskController: this, strategy: AddTaskStrategy(task, this));
     });
   }
 }

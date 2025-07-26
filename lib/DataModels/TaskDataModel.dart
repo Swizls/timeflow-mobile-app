@@ -2,13 +2,18 @@ import 'dart:async';
 
 class TaskData{
   final int? id;
-  final String description;
-  final DateTime taskStartTime;
-  final DateTime taskEndTime;
+  String description;
+  DateTime taskStartTime;
+  DateTime taskEndTime;
 
   Duration get duration => taskEndTime.difference(taskStartTime);
 
-  const TaskData({this.id, required this.description, required this.taskStartTime, required this.taskEndTime});
+  TaskData({this.id, required this.description, required this.taskStartTime, required this.taskEndTime});
+  TaskData.empty() :
+    id = null,
+    description = '',
+    taskStartTime = DateTime.now(),
+    taskEndTime = DateTime.now();
 
   Map<String, Object?> toMap(){
     return {'id': id, 'description': description, 'taskStartTime': taskStartTime.millisecondsSinceEpoch, 'taskEndTime': taskEndTime.millisecondsSinceEpoch};

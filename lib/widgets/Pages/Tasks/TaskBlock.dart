@@ -63,14 +63,9 @@ class _TaskBlockState extends State<TaskBlock> {
     return lastHour.difference(startHour).inMinutes / 60;
   }
 
-  void _deleteTask(int taskID) {
-    TaskContainer.of(context).taskController.deleteTask(taskID);
-  }
+  void _deleteTask(int taskID) => TaskContainer.of(context).taskController.deleteTask(taskID);
 
-  void _addTask() {
-    var data = TaskData(description: "test", taskStartTime: DateTime.now(), taskEndTime: DateTime.now());
-    TaskContainer.of(context).taskController.addTask(data);
-  }
+  // void _addTask() => TaskContainer.of(context).taskController.showTaskAddDialog(context);
 
   //CALLBACKS
 
@@ -110,7 +105,7 @@ class _TaskBlockState extends State<TaskBlock> {
                   padding: WidgetStateProperty.all(EdgeInsets.all(10)),
                   shape: WidgetStateProperty.all(CircleBorder()),
                 ),
-                onPressed: _addTask,
+                onPressed: () {} /*_addTask*/,
               ),
               Row(
                 children: [

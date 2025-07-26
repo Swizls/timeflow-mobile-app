@@ -1,30 +1,29 @@
 import 'package:date_field/date_field.dart';
 import 'package:fabro_timer/Controllers/TaskController.dart';
+import 'package:fabro_timer/widgets/Forms/FormInteractionStrategies/IFormInteractionStrategy.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../DataModels/TaskDataModel.dart';
 
-class TaskEditForm extends StatefulWidget {
-  final TaskData taskData;
+class TaskForm extends StatefulWidget {
+  TaskData taskData;
 
   final TaskController taskController;
-
   final TextEditingController descriptionTextController;
+  final IFormInteractionStrategy strategy;
 
-  DateTime taskNewStartTime;
-  DateTime taskNewEndTime;
+  DateTime taskNewStartTime = DateTime(DateTime.now().year);
+  DateTime taskNewEndTime = DateTime(DateTime.now().year);
 
-  TaskEditForm({super.key, required this.taskData, required this.taskController}) :
-      descriptionTextController = TextEditingController(text: taskData.description),
-      taskNewStartTime = taskData.taskStartTime,
-      taskNewEndTime = taskData.taskEndTime;
+  TaskForm({super.key, required this.taskData, required this.taskController, required, required this.strategy}) :
+      descriptionTextController = TextEditingController(text: taskData.description);
 
   @override
-  State<TaskEditForm> createState() => _TaskEditFormState();
+  State<TaskForm> createState() => _TaskFormState();
 }
 
-class _TaskEditFormState extends State<TaskEditForm> {
+class _TaskFormState extends State<TaskForm> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -38,13 +37,13 @@ class _TaskEditFormState extends State<TaskEditForm> {
             children: [
               Row(
                 children: [
-                  _timePicker(widget.taskNewStartTime, 'Start time', (value) {
+                  _timePicker(widget.taskData.taskStartTime, 'Start time', (value) {
                     widget.taskNewStartTime = value!;
                   }),
                   SizedBox(width: 10),
                   Text(':'),
                   SizedBox(width: 10),
-                  _timePicker(widget.taskNewEndTime, 'End time', (value) {
+                  _timePicker(widget.taskData.taskEndTime, 'End time', (value) {
                     widget.taskNewEndTime = value!;
                   }),
                 ],
@@ -65,12 +64,16 @@ class _TaskEditFormState extends State<TaskEditForm> {
     Navigator.pushNamed(context, '/tasks');
   }
 
-  TaskData _getFormData(){
+  TaskData getFormData(){
+    String description = widget.descriptionTextController.text;
+    DateTime taskStartTime = widget.taskNewStartTime;
+    DateTime taskEndTime = widget.taskNewEndTime;
+
     return TaskData(
         id: widget.taskData.id,
-        description: widget.descriptionTextController.text,
-        taskStartTime: widget.taskNewStartTime,
-        taskEndTime: widget.taskNewEndTime
+        description: description,
+        taskStartTime: taskStartTime,
+        taskEndTime: taskEndTime
     );
   }
 
@@ -104,6 +107,9 @@ class _TaskEditFormState extends State<TaskEditForm> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
+
+        //CANCEL BUTTON
+
         IconButton(
           icon: Icon(Icons.cancel_outlined),
           onPressed: () {
@@ -113,6 +119,9 @@ class _TaskEditFormState extends State<TaskEditForm> {
             foregroundColor: WidgetStateProperty.all(Colors.white),
           ),
         ),
+
+        //SAVE BUTTON
+
         IconButton(
           icon: Icon(Icons.save),
           style: ButtonStyle(
@@ -120,7 +129,11 @@ class _TaskEditFormState extends State<TaskEditForm> {
             foregroundColor: WidgetStateProperty.all(Colors.black),
           ),
           onPressed: () {
-            widget.taskController.editTask(_getFormData());
+            TaskData newTask = getFormData();
+            widget.taskData.description = newTask.description;
+            widget.taskData.taskStartTime = newTask.taskStartTime;
+            widget.taskData.taskEndTime = newTask.taskEndTime;
+            widget.strategy.execute();
             _closeDialog(context);
           },
         ),
