@@ -68,8 +68,7 @@ class _TaskFormState extends State<TaskForm> {
   }
 
   void _closeDialog(BuildContext context) {
-    Navigator.pop(context);
-    Navigator.pushNamed(context, '/tasks');
+    Navigator.of(context).pop();
   }
 
   TaskData getFormData(){
