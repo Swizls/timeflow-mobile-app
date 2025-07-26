@@ -17,6 +17,9 @@ class TimerController {
 
   TimerUpdateCallback? _onUpdate;
 
+  VoidCallback? onTimerStart;
+  VoidCallback? onTimerEnd;
+
   Duration get difference => DateTime.now().difference(_countTimeStart!);
 
   bool get isTimerStarted => _isTimerStarted;
@@ -36,6 +39,7 @@ class TimerController {
 
   void resumeTimer(){
     _isTimerStarted = true;
+    onTimerStart?.call();
     _updateTimer();
   }
 
@@ -43,6 +47,7 @@ class TimerController {
     _isTimerStarted = true;
     _countTimeStart = DateTime.now();
     _updateTimer();
+    onTimerStart?.call();
 
     _setCountdownTimeStartInPrefs(_countTimeStart);
   }
@@ -59,6 +64,7 @@ class TimerController {
     _taskTextField.clear();
 
     _isTimerStarted = false;
+    onTimerEnd?.call();
 
     _setCountdownTimeStartInPrefs(null);
   }

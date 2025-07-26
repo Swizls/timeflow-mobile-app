@@ -5,25 +5,38 @@ import 'package:flutter/material.dart';
 class TimerWidget extends StatefulWidget{
   final TimerController controller;
 
-  const TimerWidget({super.key, required TimerController controller}) : controller = controller;
+  const TimerWidget({super.key, required this.controller});
 
   @override
   State createState() => _TimerWidgetState();
 }
 
 class _TimerWidgetState extends State<TimerWidget>{
-  final TextStyle style = TextStyle(fontSize: 60);
+  final TextStyle timerTextStyle = TextStyle(fontSize: 60);
+
+  String startAtText = '';
 
   int _seconds = 0;
   int _minutes = 0;
   int _hours = 0;
 
-  Widget get _timerText => Text('${_hours.toString().padLeft(2, '0')}:${_minutes.toString().padLeft(2, '0')}:${_seconds.toString().padLeft(2, '0')}', style: style);
+  Widget get _timerText => Text('${_hours.toString().padLeft(2, '0')}:${_minutes.toString().padLeft(2, '0')}:${_seconds.toString().padLeft(2, '0')}', style: timerTextStyle);
 
   @override
   void initState() {
     super.initState();
+    widget.controller.onTimerStart = onTimerStart;
+    widget.controller.onTimerEnd = onTimeEnd;
     widget.controller.setUpdateCallback(updateTimerText);
+  }
+
+  void onTimerStart(){
+    DateTime startTime =  DateTime.now();
+    startAtText = 'Started at: ${startTime.hour}:${startTime.minute}';
+  }
+
+  void onTimeEnd(){
+    startAtText = '';
   }
 
   void updateTimerText(int seconds, int minutes, int hours){
@@ -39,8 +52,17 @@ class _TimerWidgetState extends State<TimerWidget>{
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: _timerText
+    return SizedBox(
+      height: double.infinity,
+      child: Column(
+        mainAxisSize: MainAxisSize.max,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(startAtText),
+          SizedBox(height: 1,),
+          _timerText,
+        ],
+      ),
     );
   }
 }
