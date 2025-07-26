@@ -27,8 +27,14 @@ void main() async {
     ));
     await DatabaseController.insertTask(dataModel: TaskData(id: 100,
         description: "Test 2",
-        taskStartTime: DateTime(1970, 1, 3, 1, 1),
-        taskEndTime: DateTime(1970, 1, 3, 3, 54)
+        taskStartTime: DateTime(2025, 7, 25, 8),
+        taskEndTime: DateTime(2025, 7, 25, 13, 54)
+    ));
+
+    await DatabaseController.insertTask(dataModel: TaskData(id: 100,
+        description: "Test 2",
+        taskStartTime: DateTime(2025, 7, 24, 8),
+        taskEndTime: DateTime(2025, 7, 24, 13, 54)
     ));
   }
 
@@ -65,10 +71,12 @@ class App extends StatelessWidget {
   //WIDGETS
 
   TabBarView _body() {
+    TaskController controller = TaskController(TaskModel());
+
     return TabBarView(children: [
         TimerPage(),
-        TaskPage(taskController: TaskController(TaskModel())),
-        StatisticPage()
+        TaskPage(taskController: controller),
+        StatisticPage(taskController: controller)
       ]
     );
   }

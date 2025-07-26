@@ -71,4 +71,16 @@ class TaskController{
       return TaskForm(taskData: task, taskController: this, strategy: AddTaskStrategy(task, this));
     });
   }
+
+  Future<List<TaskData>> getTasksInTimePeriod(DateTime startDate, DateTime endDate) async {
+    List<TaskData> tasksInPeriod = [];
+    DateTime currentDate = endDate;
+
+    while(currentDate.isAfter(startDate)){
+      tasksInPeriod.addAll(await getTasksByDate(currentDate));
+      currentDate = currentDate.subtract(Duration(days: 1));
+    }
+
+    return tasksInPeriod;
+  }
 }

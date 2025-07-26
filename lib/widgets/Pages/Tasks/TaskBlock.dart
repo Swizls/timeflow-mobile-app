@@ -1,11 +1,11 @@
 import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
+import 'package:fabro_timer/Helpers/TaskHelper.dart';
 import 'package:fabro_timer/Helpers/TimeHelper.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/Task.dart';
 import 'package:flutter/material.dart';
 
 class TaskBlock extends StatefulWidget {
-  static const int SALARY_RATE_PER_HOUR = 8;
   static const int WORK_START_HOUR = 8;
 
   final List<TaskData> tasks;
@@ -35,7 +35,7 @@ class _TaskBlockState extends State<TaskBlock> {
     widget.taskController.onDeleteListeners.add(onTaskDelete);
     widget.taskController.onTaskAdd.add(onTaskAdd);
 
-    dayCountedHours = _countDayHours();
+    dayCountedHours = TaskHelper.calculateDayHours(widget.tasks);
     return Padding(
       padding: EdgeInsets.only(bottom: 20),
       child: Material(
@@ -50,21 +50,6 @@ class _TaskBlockState extends State<TaskBlock> {
     );
   }
 
-  double _countDayHours() {
-    if(widget.tasks.isEmpty)
-      return 0;
-
-    DateTime startHour = widget.tasks
-        .map((task) => task.taskStartTime)
-        .reduce((a, b) => a.isBefore(b) ? a : b);
-
-    DateTime lastHour = widget.tasks
-        .map((task) => task.taskEndTime)
-        .reduce((a, b) => b.isAfter(a) ? b : a);
-
-    return lastHour.difference(startHour).inMinutes / 60;
-  }
-
   void _deleteTask(int taskID) => widget.taskController.deleteTask(taskID);
 
   void _addTask() => widget.taskController.showTaskAddDialog(context, widget.taskBlockDate);
@@ -74,7 +59,7 @@ class _TaskBlockState extends State<TaskBlock> {
   void onTaskAdd() async {
     widget.tasks.addAll(await widget.taskController.getTasksByDate(widget.taskBlockDate));
     setState(() {
-      dayCountedHours = _countDayHours();
+      dayCountedHours = TaskHelper.calculateDayHours(widget.tasks);
     });
   }
 
@@ -83,7 +68,7 @@ class _TaskBlockState extends State<TaskBlock> {
       return;
 
     setState(() {
-      dayCountedHours = _countDayHours();
+      dayCountedHours = TaskHelper.calculateDayHours(widget.tasks);
       widget.tasks.removeWhere((task) => task.id == value);
     });
   }
@@ -116,7 +101,7 @@ class _TaskBlockState extends State<TaskBlock> {
                   Text("${dayCountedHours.toStringAsFixed(1)}hr"),
                   SizedBox(width: 10),
                   Text(
-                    "(${(TaskBlock.SALARY_RATE_PER_HOUR * dayCountedHours).toStringAsFixed(2)} \u{20AC})",
+                    "(${(TaskHelper.calculateSalary(TaskHelper.calculateDayHours(widget.tasks))).toStringAsFixed(2)} \u{20AC})",
                   ),
                 ],
               ),
