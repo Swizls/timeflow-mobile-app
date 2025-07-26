@@ -36,6 +36,11 @@ void main() async {
         taskStartTime: DateTime(2025, 7, 24, 8),
         taskEndTime: DateTime(2025, 7, 24, 13, 54)
     ));
+    await DatabaseController.insertTask(dataModel: TaskData(id: 100,
+        description: "Test 2",
+        taskStartTime: DateTime(2025, 6, 30, 8),
+        taskEndTime: DateTime(2025, 6, 30, 13, 54)
+    ));
   }
 
   runApp(const App());

@@ -18,29 +18,27 @@ class TaskHelper{
     return lastHour.difference(startHour).inMinutes / 60;
   }
 
-  static double calculateWeekHours(List<TaskData> tasks){
+  static double calculateMultipleDays(List<TaskData> tasks){
     double totalHours = 0;
 
     final Map<DateTime, List<TaskData>> groupedTasks = {};
 
-    DateTime date = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    tasks.sort((a, b) => a.taskStartTime.millisecondsSinceEpoch.compareTo(b.taskStartTime.millisecondsSinceEpoch));
 
-    for(TaskData task in tasks)
-      groupedTasks.putIfAbsent(date, () => []).add(task);
+    DateTime currentDayToCalculate = tasks.first.taskStartTime;
+
+    for(TaskData task in tasks){
+      if(task.taskStartTime.day != currentDayToCalculate.day)
+        currentDayToCalculate = task.taskStartTime;
+
+      groupedTasks.putIfAbsent(currentDayToCalculate, () => []).add(task);
+    }
 
     for(DateTime date in groupedTasks.keys){
       totalHours += calculateDayHours(groupedTasks[date]!);
     }
 
     return totalHours;
-  }
-
-  static double calculateMonthHours(List<TaskData> tasks){
-    return 0;
-  }
-
-  static double calculateYearHours(List<TaskData> tasks){
-    return 0;
   }
 
   static double calculateSalary(double hours) => hours * SALARY_RATE_PER_HOUR;
