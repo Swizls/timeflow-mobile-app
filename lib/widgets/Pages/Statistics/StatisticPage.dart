@@ -75,7 +75,7 @@ class _StatisticPageState extends State<StatisticPage> {
           clipBehavior: Clip.antiAlias,
           child: ToggleButtons(
             borderRadius: BorderRadius.all(Radius.circular(25)),
-            constraints: BoxConstraints(minHeight: 50, minWidth: 150),
+            constraints: BoxConstraints(minHeight: 50, minWidth: 100, maxWidth: 200),
             textStyle: navBarStyle,
             isSelected: List.generate(
                 labels.length, (index) => index == selectedIndex),
