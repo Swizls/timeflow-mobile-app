@@ -28,12 +28,8 @@ class _TaskBlockState extends State<TaskBlock> {
 
   @override
   Widget build(BuildContext context) {
-    TaskController controller = TaskContainer.of(
-      context,
-    ).taskController;
-
-    controller.onDeleteListeners.add(onTaskDelete);
-    controller.onTaskAdd.add(onTaskAdd);
+    widget.taskController.onDeleteListeners.add(onTaskDelete);
+    widget.taskController.onTaskAdd.add(onTaskAdd);
 
     dayCountedHours = _countDayHours();
     return Padding(
@@ -62,23 +58,25 @@ class _TaskBlockState extends State<TaskBlock> {
     return lastHour.difference(startHour).inMinutes / 60;
   }
 
-  void _deleteTask(int taskID) => TaskContainer.of(context).taskController.deleteTask(taskID);
+  void _deleteTask(int taskID) => widget.taskController.deleteTask(taskID);
 
-  void _addTask() => TaskContainer.of(context).taskController.showTaskAddDialog(context, widget.taskBlockDate);
+  void _addTask() => widget.taskController.showTaskAddDialog(context, widget.taskBlockDate);
 
   //CALLBACKS
 
   void onTaskAdd() async {
-    widget.tasks = await TaskContainer.of(context).taskController.getTasksByDate(widget.taskBlockDate);
-    setState(() {});
+    widget.tasks = await widget.taskController.getTasksByDate(widget.taskBlockDate);
+    setState(() {
+      dayCountedHours = _countDayHours();
+    });
   }
 
   void onTaskDelete(int value) {
-    if (!widget.tasks.any((task) => task.id == value)) {
+    if (!widget.tasks.any((task) => task.id == value))
       return;
-    }
 
     setState(() {
+      dayCountedHours = _countDayHours();
       widget.tasks.removeWhere((task) => task.id == value);
     });
   }
@@ -129,7 +127,7 @@ class _TaskBlockState extends State<TaskBlock> {
 
     for (TaskData task in widget.tasks) {
       TaskWidget taskWidget = TaskWidget(task: task, onDelete: _deleteTask);
-      TaskContainer.of(context).taskController.taskWidgets.add(taskWidget);
+      widget.taskController.taskWidgets.add(taskWidget);
       widgets.add(taskWidget);
     }
 
