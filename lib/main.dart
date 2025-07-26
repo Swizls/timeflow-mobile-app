@@ -1,5 +1,6 @@
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/widgets/Pages/Statistics/StatisticPage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fabro_timer/DatabaseController.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/TaskPage.dart';
@@ -49,23 +50,37 @@ class App extends StatelessWidget {
       color: Colors.black12,
       theme: ThemeData(colorScheme: selectedTheme),
       home: DefaultTabController(
-        length: 2,
+        length: 3,
         child: Scaffold(
           resizeToAvoidBottomInset: true,
           appBar: AppBar(centerTitle: true, title: Text(title)),
-          body: TabBarView(children: [
-            TimerPage(),
-            TaskPage(taskController: TaskController(TaskModel())),
-          ]),
-          bottomNavigationBar: TabBar(
-            dividerHeight: 0,
-            tabs: [
-              Tab(text: "Timer", icon: Icon(Icons.alarm)),
-              Tab(text: "History", icon: Icon(Icons.book)),
-            ],),
+          body: _body(),
+          bottomNavigationBar: _tapBar(),
         ),
       ),
       debugShowCheckedModeBanner: false,
+    );
+  }
+
+  //WIDGETS
+
+  TabBarView _body() {
+    return TabBarView(children: [
+        TimerPage(),
+        TaskPage(taskController: TaskController(TaskModel())),
+        StatisticPage()
+      ]
+    );
+  }
+
+  TabBar _tapBar() {
+    return TabBar(
+      dividerHeight: 0,
+      tabs: [
+        Tab(text: "Timer", icon: Icon(Icons.alarm)),
+        Tab(text: "History", icon: Icon(Icons.book)),
+        Tab(text: "Statistics", icon: Icon(Icons.stacked_line_chart)),
+      ],
     );
   }
 }
