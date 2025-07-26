@@ -4,8 +4,6 @@ import 'package:fabro_timer/Helpers/TimeHelper.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/Task.dart';
 import 'package:flutter/material.dart';
 
-import 'TaskContainer.dart';
-
 class TaskBlock extends StatefulWidget {
   static const int SALARY_RATE_PER_HOUR = 8;
   static const int WORK_START_HOUR = 8;
@@ -25,6 +23,12 @@ class _TaskBlockState extends State<TaskBlock> {
   final TextStyle style = TextStyle(fontSize: 24);
 
   double dayCountedHours = 0;
+
+  @override
+  void dispose() {
+    super.dispose();
+    widget.taskController.onDeleteListeners.remove(onTaskDelete);
+  }
 
   @override
   Widget build(BuildContext context) {

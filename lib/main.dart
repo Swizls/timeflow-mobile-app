@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
+import 'Controllers/TaskController.dart';
+
 void main() async {
   if(kIsWeb){
     databaseFactory = databaseFactoryFfiWeb;
@@ -51,7 +53,7 @@ class App extends StatelessWidget {
           appBar: AppBar(centerTitle: true, title: Text(title)),
           body: TabBarView(children: [
             TimerPage(),
-            TaskPage(),
+            TaskPage(taskController: TaskController()),
           ]),
           bottomNavigationBar: TabBar(
             dividerHeight: 0,

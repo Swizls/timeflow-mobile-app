@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class TaskContainer extends InheritedWidget {
   final TaskController taskController;
 
-  TaskContainer({super.key, required super.child}) : taskController = TaskController();
+  const TaskContainer({super.key, required super.child, required this.taskController});
 
   @override
   bool updateShouldNotify(covariant InheritedWidget oldWidget) {
