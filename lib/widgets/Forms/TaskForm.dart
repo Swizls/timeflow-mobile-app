@@ -13,8 +13,8 @@ class TaskForm extends StatefulWidget {
   final TextEditingController descriptionTextController;
   final IFormInteractionStrategy strategy;
 
-  DateTime taskNewStartTime = DateTime(DateTime.now().year);
-  DateTime taskNewEndTime = DateTime(DateTime.now().year);
+  DateTime? taskNewStartTime;
+  DateTime? taskNewEndTime;
 
   TaskForm({super.key, required this.taskData, required this.taskController, required, required this.strategy}) :
       descriptionTextController = TextEditingController(text: taskData.description);
@@ -66,8 +66,8 @@ class _TaskFormState extends State<TaskForm> {
 
   TaskData getFormData(){
     String description = widget.descriptionTextController.text;
-    DateTime taskStartTime = widget.taskNewStartTime;
-    DateTime taskEndTime = widget.taskNewEndTime;
+    DateTime taskStartTime = widget.taskNewStartTime ?? widget.taskData.taskStartTime;
+    DateTime taskEndTime = widget.taskNewEndTime ?? widget.taskData.taskEndTime;
 
     return TaskData(
         id: widget.taskData.id,

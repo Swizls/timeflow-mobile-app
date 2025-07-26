@@ -7,14 +7,15 @@ import 'package:flutter/material.dart';
 import 'TaskContainer.dart';
 
 class TaskBlock extends StatefulWidget {
-  static const int SALARY_RATE = 8;
+  static const int SALARY_RATE_PER_HOUR = 8;
+  static const int WORK_START_HOUR = 8;
 
   List<TaskData> tasks;
   final TaskController taskController;
   final DateTime taskBlockDate;
 
   TaskBlock({super.key, required this.tasks, required this.taskController})
-    : taskBlockDate = tasks[0].taskStartTime;
+    : taskBlockDate = DateTime(tasks[0].taskStartTime.year, tasks[0].taskStartTime.month, tasks[0].taskStartTime.day, WORK_START_HOUR);
 
   @override
   State<TaskBlock> createState() => _TaskBlockState();
@@ -50,8 +51,6 @@ class _TaskBlockState extends State<TaskBlock> {
   }
 
   double _countDayHours() {
-    double hours = 0;
-
     DateTime startHour = widget.tasks
         .map((task) => task.taskStartTime)
         .reduce((a, b) => a.isBefore(b) ? a : b);
@@ -65,7 +64,7 @@ class _TaskBlockState extends State<TaskBlock> {
 
   void _deleteTask(int taskID) => TaskContainer.of(context).taskController.deleteTask(taskID);
 
-  // void _addTask() => TaskContainer.of(context).taskController.showTaskAddDialog(context);
+  void _addTask() => TaskContainer.of(context).taskController.showTaskAddDialog(context, widget.taskBlockDate);
 
   //CALLBACKS
 
@@ -105,14 +104,14 @@ class _TaskBlockState extends State<TaskBlock> {
                   padding: WidgetStateProperty.all(EdgeInsets.all(10)),
                   shape: WidgetStateProperty.all(CircleBorder()),
                 ),
-                onPressed: () {} /*_addTask*/,
+                onPressed: _addTask,
               ),
               Row(
                 children: [
                   Text("${dayCountedHours.toStringAsFixed(1)}hr"),
                   SizedBox(width: 10),
                   Text(
-                    "(${(TaskBlock.SALARY_RATE * dayCountedHours).toStringAsFixed(2)} \u{20AC})",
+                    "(${(TaskBlock.SALARY_RATE_PER_HOUR * dayCountedHours).toStringAsFixed(2)} \u{20AC})",
                   ),
                 ],
               ),

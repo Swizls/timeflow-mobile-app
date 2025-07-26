@@ -61,8 +61,11 @@ class TaskController{
     });
   }
 
-  void showTaskAddDialog(BuildContext context){
+  void showTaskAddDialog(BuildContext context, DateTime startDate){
     var task = TaskData.empty();
+
+    task.taskStartTime = startDate;
+    task.taskEndTime = startDate;
 
     showDialog(context: context, builder: (context) {
       return TaskForm(taskData: task, taskController: this, strategy: AddTaskStrategy(task, this));
