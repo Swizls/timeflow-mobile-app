@@ -59,6 +59,16 @@ class _StatisticPageState extends State<StatisticPage> {
 
   @override
   Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _statisticBlocks(),
+        _navBar(),
+        SizedBox(height: 50,)
+      ],
+    );
+  }
+
+  Expanded _statisticBlocks(){
     DateTime now = DateTime.now();
     DateTime startDate = DateTime(now.year, now.month, 1);
     DateTime endDate = DateTime(now.year, now.month, 31);
@@ -78,11 +88,63 @@ class _StatisticPageState extends State<StatisticPage> {
         break;
     }
 
-    return Column(
-      children: [
-        Material(
-          clipBehavior: Clip.antiAlias,
-          child: ToggleButtons(
+    return Expanded(
+        child: FutureBuilder(
+          future: widget.taskController.getTasksInTimePeriod(startDate, endDate),
+          builder: (context, snapshot) {
+            if(snapshot.connectionState == ConnectionState.waiting){
+              return Center(
+                child: SizedBox(
+                    width: 200,
+                    height: 200,
+                    child: CircularProgressIndicator()
+                ),
+              );
+            }
+            if(snapshot.hasError){
+              return Text("Tasks in given period not found");
+            }
+
+            final tasks = snapshot.data!;
+            final double hours = TaskHelper.calculateMultipleDays(tasks);
+
+            return FutureBuilder(
+                future: TaskHelper.calculateSalary(hours),
+                builder: (context, snapshot){
+                  if(snapshot.connectionState == ConnectionState.waiting){
+                    return Center(
+                      child: SizedBox(
+                          width: 200,
+                          height: 200,
+                          child: CircularProgressIndicator()
+                      ),
+                    );
+                  }
+                  if(snapshot.hasError){
+                    return Text("Salary not found");
+                  }
+
+                  final double salary = snapshot.data!;
+
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      StatisticElement(timePeriod: selectedTimePeriod, tasks: tasks, icon: Icons.access_time_filled, text: "${hours.toStringAsFixed(1)}/$workHoursInPeriodText",),
+                      SizedBox(height: 50,),
+                      StatisticElement(timePeriod: selectedTimePeriod, tasks: tasks, icon: Icons.euro, text: "${salary.toStringAsFixed(2)}",),
+                    ],
+                  );
+                }
+            );
+          }
+        ),
+      );
+  }
+
+  Material _navBar() {
+    return Material(
+        clipBehavior: Clip.antiAlias,
+        child: ToggleButtons(
             borderRadius: BorderRadius.all(Radius.circular(25)),
             constraints: BoxConstraints(minHeight: 50, minWidth: 100, maxWidth: 200),
             textStyle: navBarStyle,
@@ -113,61 +175,8 @@ class _StatisticPageState extends State<StatisticPage> {
               Text(labels[1]),
               Text(labels[2])
             ]
-          ),
         ),
-        Expanded(
-          child: FutureBuilder(
-            future: widget.taskController.getTasksInTimePeriod(startDate, endDate),
-            builder: (context, snapshot) {
-              if(snapshot.connectionState == ConnectionState.waiting){
-                return Center(
-                  child: SizedBox(
-                      width: 200,
-                      height: 200,
-                      child: CircularProgressIndicator()
-                  ),
-                );
-              }
-              if(snapshot.hasError){
-                return Text("Tasks in given period not found");
-              }
-
-              final tasks = snapshot.data!;
-              final double hours = TaskHelper.calculateMultipleDays(tasks);
-
-              return FutureBuilder(
-                  future: TaskHelper.calculateSalary(hours),
-                  builder: (context, snapshot){
-                    if(snapshot.connectionState == ConnectionState.waiting){
-                      return Center(
-                        child: SizedBox(
-                            width: 200,
-                            height: 200,
-                            child: CircularProgressIndicator()
-                        ),
-                      );
-                    }
-                    if(snapshot.hasError){
-                      return Text("Salary not found");
-                    }
-
-                    final double salary = snapshot.data!;
-
-                    return Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        StatisticElement(timePeriod: selectedTimePeriod, tasks: tasks, icon: Icons.access_time_filled, text: "${hours.toStringAsFixed(1)}/$workHoursInPeriodText",),
-                        SizedBox(height: 50,),
-                        StatisticElement(timePeriod: selectedTimePeriod, tasks: tasks, icon: Icons.euro, text: "${salary.toStringAsFixed(2)}",),
-                      ],
-                    );
-                  }
-              );
-            }
-          ),
-        ),
-      ],
-    );
+      );
   }
 
   void onSalaryRateChanged() {
