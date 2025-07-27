@@ -125,15 +125,34 @@ class _StatisticPageState extends State<StatisticPage> {
 
               final tasks = snapshot.data!;
               final double hours = TaskHelper.calculateMultipleDays(tasks);
-              final double salary = TaskHelper.calculateSalary(hours);
 
-              return Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  StatisticElement(timePeriod: selectedTimePeriod, tasks: tasks, icon: Icons.access_time_filled, text: "${hours.toStringAsFixed(1)}/$workHoursInPeriodText",),
-                  SizedBox(height: 50,),
-                  StatisticElement(timePeriod: selectedTimePeriod, tasks: tasks, icon: Icons.euro, text: "${salary.toStringAsFixed(2)}",),
-                ],
+              return FutureBuilder(
+                  future: TaskHelper.calculateSalary(hours),
+                  builder: (context, snapshot){
+                    if(snapshot.connectionState == ConnectionState.waiting){
+                      return Center(
+                        child: SizedBox(
+                            width: 200,
+                            height: 200,
+                            child: CircularProgressIndicator()
+                        ),
+                      );
+                    }
+                    if(snapshot.hasError){
+                      return Text("Salary not found");
+                    }
+
+                    final double salary = snapshot.data!;
+
+                    return Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        StatisticElement(timePeriod: selectedTimePeriod, tasks: tasks, icon: Icons.access_time_filled, text: "${hours.toStringAsFixed(1)}/$workHoursInPeriodText",),
+                        SizedBox(height: 50,),
+                        StatisticElement(timePeriod: selectedTimePeriod, tasks: tasks, icon: Icons.euro, text: "${salary.toStringAsFixed(2)}",),
+                      ],
+                    );
+                  }
               );
             }
           ),

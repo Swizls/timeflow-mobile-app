@@ -1,8 +1,7 @@
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
+import 'package:fabro_timer/Services/ConfigService.dart';
 
 abstract class TaskHelper{
-  static const double SALARY_RATE_PER_HOUR = 8;
-
   static double calculateDayHours(List<TaskData> tasks){
     if(tasks.isEmpty)
       return 0;
@@ -41,5 +40,5 @@ abstract class TaskHelper{
     return totalHours;
   }
 
-  static double calculateSalary(double hours) => hours * SALARY_RATE_PER_HOUR;
+  static Future<double> calculateSalary(double hours) async => hours * await ConfigService.getSalaryRate();
 }

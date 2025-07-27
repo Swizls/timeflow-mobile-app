@@ -100,8 +100,24 @@ class _TaskBlockState extends State<TaskBlock> {
                 children: [
                   Text("${dayCountedHours.toStringAsFixed(1)}hr"),
                   SizedBox(width: 10),
-                  Text(
-                    "(${(TaskHelper.calculateSalary(TaskHelper.calculateDayHours(widget.tasks))).toStringAsFixed(2)} \u{20AC})",
+                  FutureBuilder(
+                    future: TaskHelper.calculateSalary(TaskHelper.calculateDayHours(widget.tasks)),
+                    builder: (context, snapshot){
+                      if(snapshot.connectionState == ConnectionState.waiting){
+                        return SizedBox(
+                          width: 200,
+                          height: 200,
+                          child: CircularProgressIndicator()
+                        );
+                      }
+                      if(snapshot.hasError){
+                        return Text("Salary not found");
+                      }
+
+                      var data = snapshot.data!;
+
+                      return Text("(${data.toStringAsFixed(2)} \u{20AC})");
+                    }
                   ),
                 ],
               ),
