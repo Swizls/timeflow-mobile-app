@@ -1,6 +1,6 @@
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 
-class TaskHelper{
+abstract class TaskHelper{
   static const double SALARY_RATE_PER_HOUR = 8;
 
   static double calculateDayHours(List<TaskData> tasks){

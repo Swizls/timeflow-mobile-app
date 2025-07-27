@@ -1,15 +1,12 @@
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
-import 'package:fabro_timer/Models/TaskModel.dart';
-import 'package:fabro_timer/widgets/Pages/Statistics/StatisticPage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fabro_timer/DatabaseController.dart';
-import 'package:fabro_timer/widgets/Pages/Tasks/TaskPage.dart';
-import 'package:fabro_timer/widgets/Pages/Timer/TimerPage.dart';
 import 'package:flutter/material.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
-import 'Controllers/TaskController.dart';
+import 'App.dart';
+import 'Services/ConfigService.dart';
 
 void main() async {
   if(kIsWeb){
@@ -48,57 +45,7 @@ void main() async {
     ));
   }
 
-  runApp(const App());
-}
+  double salaryRate = await ConfigService.getSalaryRate();
 
-class App extends StatelessWidget {
-  const App({super.key});
-
-  static const String title = 'FabroTimer';
-  static const ColorScheme darkTheme = ColorScheme.dark(brightness: Brightness.dark);
-  static const ColorScheme lightTheme = ColorScheme.light(brightness: Brightness.light);
-  static const ColorScheme selectedTheme = darkTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      initialRoute: '/',
-      color: Colors.black12,
-      theme: ThemeData(colorScheme: selectedTheme),
-      home: DefaultTabController(
-        length: 3,
-        child: Scaffold(
-          resizeToAvoidBottomInset: true,
-          appBar: AppBar(centerTitle: true, title: Text(title)),
-          body: _body(),
-          bottomNavigationBar: _tapBar(),
-        ),
-      ),
-      debugShowCheckedModeBanner: false,
-    );
-  }
-
-  //WIDGETS
-
-  TabBarView _body() {
-    TaskController controller = TaskController(TaskModel());
-
-    return TabBarView(children: [
-        TimerPage(),
-        TaskPage(taskController: controller),
-        StatisticPage(taskController: controller)
-      ]
-    );
-  }
-
-  TabBar _tapBar() {
-    return TabBar(
-      dividerHeight: 0,
-      tabs: [
-        Tab(text: "Timer", icon: Icon(Icons.alarm)),
-        Tab(text: "History", icon: Icon(Icons.book)),
-        Tab(text: "Statistics", icon: Icon(Icons.stacked_line_chart)),
-      ],
-    );
-  }
+  runApp(App(salaryRate: salaryRate,));
 }

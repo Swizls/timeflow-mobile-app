@@ -21,7 +21,7 @@ class StatisticPage extends StatefulWidget{
 class _StatisticPageState extends State<StatisticPage> {
   static const int WORK_HOURS_IN_WEEK = 40;
   static const int WORK_HOURS_IN_MONTH = 160;
-  static const int WORK_HOURS_IN_YEAR = 800;
+  static const int WORK_HOURS_IN_YEAR = 2000;
 
   static const int WEEK_TIME_PERIOD_IN_DAYS = 7;
   static const int MONTH_TIME_PERIOD_IN_DAYS = 30;
