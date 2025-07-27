@@ -20,6 +20,9 @@ abstract class TaskHelper{
   static double calculateMultipleDays(List<TaskData> tasks){
     double totalHours = 0;
 
+    if(tasks.isEmpty)
+      return totalHours;
+
     final Map<DateTime, List<TaskData>> groupedTasks = {};
 
     tasks.sort((a, b) => a.taskStartTime.millisecondsSinceEpoch.compareTo(b.taskStartTime.millisecondsSinceEpoch));
