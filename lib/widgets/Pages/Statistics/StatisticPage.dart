@@ -1,5 +1,6 @@
 import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/Helpers/TaskHelper.dart';
+import 'package:fabro_timer/Services/ConfigService.dart';
 import 'package:fabro_timer/widgets/Pages/Statistics/StatisticElement.dart';
 import 'package:flutter/material.dart';
 
@@ -11,8 +12,9 @@ enum TimePeriod{
 
 class StatisticPage extends StatefulWidget{
   final TaskController taskController;
+  final ConfigService configService;
 
-  const StatisticPage({super.key, required this.taskController});
+  const StatisticPage({super.key, required this.taskController, required this.configService});
 
   @override
   State<StatisticPage> createState() => _StatisticPageState();
@@ -46,6 +48,13 @@ class _StatisticPageState extends State<StatisticPage> {
       case TimePeriod.week:
         return "$WORK_HOURS_IN_WEEK";
     }
+  }
+
+  @override
+  void initState(){
+    super.initState();
+
+    widget.configService.onSalaryRateChanged = onSalaryRateChanged;
   }
 
   @override
@@ -159,5 +168,9 @@ class _StatisticPageState extends State<StatisticPage> {
         ),
       ],
     );
+  }
+
+  void onSalaryRateChanged() {
+    setState(() {});
   }
 }

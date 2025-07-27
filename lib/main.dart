@@ -45,7 +45,5 @@ void main() async {
     ));
   }
 
-  // double salaryRate = await ConfigService.getSalaryRate();
-
-  runApp(App(salaryRate: 8,));
+  runApp(App(configService: ConfigService(),));
 }

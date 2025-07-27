@@ -7,6 +7,8 @@ import 'package:path_provider/path_provider.dart';
 class ConfigService{
   static const String configName = "settings.json";
 
+  VoidCallback? onSalaryRateChanged;
+
   static Future<double> getSalaryRate() async{
     final configFile = await _getConfigFile();
 
@@ -21,7 +23,7 @@ class ConfigService{
     return json['salary_rate'];
   }
 
-  static Future<void> setSalaryRate(double rate) async{
+  Future<void> setSalaryRate(double rate) async{
     if(kIsWeb){
       throw Exception("Writing files on web is not accessible");
     }
@@ -38,6 +40,7 @@ class ConfigService{
     jsonMap['salary_rate'] = rate;
 
     await configFile.writeAsString(jsonEncode(jsonMap));
+    onSalaryRateChanged?.call();
   }
 
   static Future<File> _getConfigFile() async{

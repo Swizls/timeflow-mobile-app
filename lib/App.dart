@@ -8,9 +8,9 @@ import 'Controllers/TaskController.dart';
 import 'Services/ConfigService.dart';
 
 class App extends StatelessWidget {
-  final double salaryRate;
+  const App({super.key, required this.configService});
 
-  const App({super.key, required this.salaryRate});
+  final ConfigService configService;
 
   static const String title = 'FabroTimer';
   static const ColorScheme darkTheme = ColorScheme.dark(brightness: Brightness.dark);
@@ -26,7 +26,15 @@ class App extends StatelessWidget {
       home: DefaultTabController(
         length: 3,
         child: Scaffold(
-          drawer: _drawer(),
+          drawer: FutureBuilder(
+              future: _drawer(),
+              builder: (context, snapshot){
+                if(snapshot.hasData)
+                  return snapshot.data!;
+                else
+                  return SizedBox();
+              }
+          ),
           resizeToAvoidBottomInset: true,
           appBar: AppBar(
               centerTitle: true,
@@ -42,7 +50,9 @@ class App extends StatelessWidget {
 
   //WIDGETS
 
-  Drawer _drawer() {
+  Future<Drawer> _drawer() async {
+    double salary = await ConfigService.getSalaryRate();
+
     return Drawer(
       width: 200,
       shape: const RoundedRectangleBorder(
@@ -67,10 +77,10 @@ class App extends StatelessWidget {
                     decoration: InputDecoration(
                       border: OutlineInputBorder(),
                     ),
-                    controller: TextEditingController(text: salaryRate.toString()),
+                    controller: TextEditingController(text: salary.toString()),
                     textAlign: TextAlign.center,
                     onChanged: (value) async{
-                      await ConfigService.setSalaryRate(double.parse(value));
+                      await configService.setSalaryRate(double.parse(value));
                     },
                   )
                 ),
@@ -89,7 +99,7 @@ class App extends StatelessWidget {
     return TabBarView(children: [
       TimerPage(),
       TaskPage(taskController: controller),
-      StatisticPage(taskController: controller)
+      StatisticPage(taskController: controller, configService: configService)
     ]
     );
   }
