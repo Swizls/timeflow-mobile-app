@@ -1,4 +1,5 @@
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
+import 'package:fabro_timer/Services/AuthenticationService.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fabro_timer/DatabaseController.dart';
 import 'package:flutter/material.dart';
@@ -45,5 +46,5 @@ void main() async {
     ));
   }
 
-  runApp(App(configService: ConfigService(),));
+  runApp(App(configService: ConfigService(), authenticationService: AuthenticationService(),));
 }

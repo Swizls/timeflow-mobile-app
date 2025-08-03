@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../../Services/AuthenticationService.dart';
+
 class AuthenticationPage extends StatelessWidget {
-  AuthenticationPage({super.key});
+  AuthenticationPage({super.key, required this.authenticationService});
+
+  final AuthenticationService authenticationService;
 
   final TextEditingController _loginController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextStyle _textStyle = TextStyle(fontSize: 50);
   final TextStyle _buttonTextStyle = TextStyle(fontSize: 30);
+
+  VoidCallback? onAuthSuccess;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +44,7 @@ class AuthenticationPage extends StatelessWidget {
                 ),
                 SizedBox(height: 50),
                 ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () => _login(_loginController.text, _passwordController.text),
                   child: Text("Login", style: _buttonTextStyle),
                 ),
               ],
@@ -47,5 +53,17 @@ class AuthenticationPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  void _login(String login, String password) async{
+    final login = _loginController.text;
+    final password = _passwordController.text;
+
+    bool result = await authenticationService.login(login, password);
+
+    print("Auth result: $result");
+
+    if(result)
+      onAuthSuccess?.call();
   }
 }

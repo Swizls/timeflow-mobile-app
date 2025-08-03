@@ -6,35 +6,50 @@ import 'package:fabro_timer/widgets/Pages/Timer/TimerPage.dart';
 import 'package:flutter/material.dart';
 
 import 'Controllers/TaskController.dart';
+import 'Services/AuthenticationService.dart';
 import 'Services/ConfigService.dart';
 
-class App extends StatelessWidget {
-  App({super.key, required this.configService});
+class App extends StatefulWidget {
+  App({super.key, required this.configService, required this.authenticationService});
 
   final ConfigService configService;
+  final AuthenticationService authenticationService;
 
   static const String title = 'FabroTimer';
   static const ColorScheme darkTheme = ColorScheme.dark(brightness: Brightness.dark);
   static const ColorScheme lightTheme = ColorScheme.light(brightness: Brightness.light);
   static const ColorScheme selectedTheme = darkTheme;
 
-  bool _isUserAuthenticated = false;
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  AuthenticationPage? authenticationPage;
+
+  @override
+  void initState() {
+    super.initState();
+    authenticationPage = AuthenticationPage(authenticationService: widget.authenticationService);
+    authenticationPage?.onAuthSuccess = updateState;
+  }
+
+  void updateState() => setState(() {});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       initialRoute: '/',
       color: Colors.black12,
-      theme: ThemeData(colorScheme: selectedTheme),
+      theme: ThemeData(colorScheme: App.selectedTheme),
       home: _buildHome(),
       debugShowCheckedModeBanner: false,
     );
   }
 
   //WIDGETS
-
   Widget _buildHome() {
-    if(_isUserAuthenticated)
+    if(widget.authenticationService.isAuthenticated)
       return _mainHome();
     else
       return _authPage();
@@ -43,7 +58,7 @@ class App extends StatelessWidget {
   Scaffold _authPage() {
     return Scaffold(
         appBar: _appBar(),
-        body: AuthenticationPage(),
+        body: AuthenticationPage(authenticationService: widget.authenticationService,),
     );
   }
 
@@ -98,7 +113,7 @@ class App extends StatelessWidget {
                               controller: TextEditingController(text: salary.toString()),
                               textAlign: TextAlign.center,
                               onChanged: (value) async{
-                                await configService.setSalaryRate(double.parse(value));
+                                await widget.configService.setSalaryRate(double.parse(value));
                               },
                             );
                           }
@@ -123,19 +138,18 @@ class App extends StatelessWidget {
   AppBar _appBar() {
     return AppBar(
         centerTitle: true,
-        title: Text(title),
+        title: Text(App.title),
     );
   }
 
   //WIDGETS
-
   TabBarView _body() {
     TaskController controller = TaskController(TaskModel());
 
     return TabBarView(children: [
       TimerPage(),
       TaskPage(taskController: controller),
-      StatisticPage(taskController: controller, configService: configService)
+      StatisticPage(taskController: controller, configService: widget.configService)
     ]
     );
   }

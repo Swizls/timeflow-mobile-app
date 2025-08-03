@@ -44,6 +44,7 @@ dependencies:
   flutter_popup: ^3.3.9
   date_field: ^6.0.3+1
   path_provider: ^2.1.5
+  http: ^1.4.0
 
 dev_dependencies:
   flutter_test:
