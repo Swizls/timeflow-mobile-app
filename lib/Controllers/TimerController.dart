@@ -1,16 +1,24 @@
 import 'dart:async';
+import 'dart:ffi';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/Services/SharedPreferencesService.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 typedef TimerUpdateCallback = void Function(int seconds, int minutes, int hours);
 
 class TimerController {
+  TimerController({required this.taskTextField}) :
+        _model = TaskModel(),
+        _countTimeStart = DateTime.now();
+
   static const String START_TIME_KEY = "countTimeStart";
 
   final TaskModel _model;
-  final TextEditingController _taskTextField;
+
+  final TextEditingController taskTextField;
+  late SharedPreferencesService prefService;
 
   DateTime? _countTimeStart;
   bool _isTimerStarted = false;
@@ -24,13 +32,11 @@ class TimerController {
 
   bool get isTimerStarted => _isTimerStarted;
 
-  TimerController({required TextEditingController taskInput}) :
-        _model = TaskModel(),
-        _taskTextField = taskInput,
-        _countTimeStart = DateTime.now();
-
   Future<void> initializeTimer() async{
-    _countTimeStart = await _getCountdownTimeFromPrefs();
+    prefService = SharedPreferencesService();
+    prefService.init();
+
+    _countTimeStart = _getCountdownTimeFromPrefs();
 
     if(_countTimeStart != null) {
       resumeTimer();
@@ -54,14 +60,14 @@ class TimerController {
 
   void stopTimer() {
     TaskData data = TaskData(
-        description: _taskTextField.text,
+        description: taskTextField.text,
         taskStartTime: _countTimeStart!,
         taskEndTime: DateTime.now()
     );
     _model.saveTask(data);
 
     _onUpdate?.call(0, 0, 0);
-    _taskTextField.clear();
+    taskTextField.clear();
 
     _isTimerStarted = false;
     onTimerEnd?.call();
@@ -90,22 +96,15 @@ class TimerController {
   }
 
   Future<void> _setCountdownTimeStartInPrefs(DateTime? countTimeStart) async{
-    final prefs = await SharedPreferences.getInstance();
-
-    if(countTimeStart == null){
-      prefs.remove(START_TIME_KEY);
-    }
-    else{
-      prefs.setInt(START_TIME_KEY, countTimeStart.millisecondsSinceEpoch);
-    }
+    if(countTimeStart == null)
+      prefService.removeKey(START_TIME_KEY);
+    else
+      prefService.setValueByKey<int>(START_TIME_KEY, countTimeStart.millisecondsSinceEpoch);
   }
 
-  Future<DateTime?> _getCountdownTimeFromPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
-    final bool isKeyExist = await prefs.containsKey(START_TIME_KEY);
-
-    if (isKeyExist) {
-      var savedTime = await prefs.getInt(START_TIME_KEY);
+  DateTime? _getCountdownTimeFromPrefs() {
+    if (prefService.isKeyExists(START_TIME_KEY)) {
+      var savedTime = prefService.getValueByKey<int>(START_TIME_KEY);
       return DateTime.fromMillisecondsSinceEpoch(savedTime!);
     }
     return null;

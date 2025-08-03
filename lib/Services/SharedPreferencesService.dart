@@ -1,11 +1,13 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SharedPreferencesService{
-  const SharedPreferencesService(this.prefs);
+  late SharedPreferences prefs;
 
-  final SharedPreferences prefs;
+  void init() async{
+    prefs = await SharedPreferences.getInstance();
+  }
 
-  T getValueByKey<T>(String key){
+  T? getValueByKey<T>(String key){
     return prefs.get(key) as T;
   }
 
@@ -18,5 +20,9 @@ class SharedPreferencesService{
 
   bool isKeyExists(String key){
     return prefs.containsKey(key);
+  }
+
+  void removeKey(String key) async{
+    await prefs.remove(key);
   }
 }

@@ -8,6 +8,7 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'App.dart';
 import 'Services/ConfigService.dart';
+import 'Services/SharedPreferencesService.dart';
 
 void main() async {
   if(kIsWeb){
@@ -46,5 +47,8 @@ void main() async {
     ));
   }
 
-  runApp(App(configService: ConfigService(), authenticationService: AuthenticationService(),));
+  var prefsService = SharedPreferencesService();
+  prefsService.init();
+
+  runApp(App(configService: ConfigService(), authenticationService: AuthenticationService(prefsService),));
 }
