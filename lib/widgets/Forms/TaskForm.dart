@@ -80,7 +80,8 @@ class _TaskFormState extends State<TaskForm> {
         id: widget.taskData.id,
         description: description,
         taskStartTime: taskStartTime,
-        taskEndTime: taskEndTime
+        taskEndTime: taskEndTime,
+        isSynced: false,
     );
   }
 

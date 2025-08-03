@@ -30,7 +30,6 @@ class _StatisticPageState extends State<StatisticPage> {
   static const int YEAR_TIME_PERIOD_IN_DAYS = 365;
 
   //Style
-  static const double OUTER_PADDING = 8;
   final TextStyle navBarStyle = TextStyle(fontSize: 25);
 
   final List<String> labels = ['Year', 'Month', 'Week'];

@@ -11,7 +11,7 @@ void main() {
     final int startHour = 8;
     final int endHour = 10;
 
-    final task = TaskData(id: 1000, description: "description", taskStartTime: DateTime(2025, 1, 1, startHour), taskEndTime: DateTime(2025, 1, 1, endHour));
+    final task = TaskData(id: 1000, description: "description", taskStartTime: DateTime(2025, 1, 1, startHour), taskEndTime: DateTime(2025, 1, 1, endHour), isSynced: false);
     final TaskController taskController = TaskController(MockTaskModel());
 
     await taskController.addTask(task);

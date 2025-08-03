@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:ffi';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 import 'package:fabro_timer/Models/TaskModel.dart';
 import 'package:fabro_timer/Services/SharedPreferencesService.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 typedef TimerUpdateCallback = void Function(int seconds, int minutes, int hours);
 
@@ -62,7 +60,8 @@ class TimerController {
     TaskData data = TaskData(
         description: taskTextField.text,
         taskStartTime: _countTimeStart!,
-        taskEndTime: DateTime.now()
+        taskEndTime: DateTime.now(),
+        isSynced: false,
     );
     _model.saveTask(data);
 

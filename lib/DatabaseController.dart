@@ -9,16 +9,17 @@ class DatabaseController{
   static late Database _database;
   String createQuery =
   "CREATE TABLE tasks(id INTEGER PRIMARY KEY, description TEXT, taskStartTime DATE, taskEndTime DATE DEFAULT CURRENT_TIMESTAMP)";
+  String updateQuery =
+  "ALTER TABLE tasks ADD COLUMN isSynced BOOLEAN DEFAULT FALSE";
 
   Future<void> create() async {
     WidgetsFlutterBinding.ensureInitialized();
 
     _database = await openDatabase(
       join(await getDatabasesPath(), 'fabroTracker.db'),
-      onCreate: (db, version) {
-        return db.execute(createQuery);
-      },
-      version: 1,
+      onCreate: (db, version) async => await db.execute(createQuery),
+      onUpgrade: (db, version, integer) async => await db.execute(updateQuery),
+      version: 2,
     );
   }
 
@@ -31,13 +32,14 @@ class DatabaseController{
   static Future<List<TaskData>> getAllTasks() async {
     final List<Map<String, Object?>> taskMaps = await _database.query('tasks');
     return [
-      for (final {'id': id as int, 'description': description as String, 'taskStartTime': taskStartTime as int, 'taskEndTime': taskEndTime as int}
+      for (final {'id': id as int, 'description': description as String, 'taskStartTime': taskStartTime as int, 'taskEndTime': taskEndTime as int, 'isSynced': isSynced as int}
       in taskMaps)
         TaskData(
             id: id,
             description: description,
             taskStartTime: DateTime.fromMillisecondsSinceEpoch(taskStartTime),
-            taskEndTime: DateTime.fromMillisecondsSinceEpoch(taskEndTime)
+            taskEndTime: DateTime.fromMillisecondsSinceEpoch(taskEndTime),
+            isSynced: isSynced == 1 ? true : false
         )
     ];
   }
@@ -45,13 +47,14 @@ class DatabaseController{
   static Future<List<TaskData>> getTaskByDate(DateTime date) async{
     var taskMaps = await _database.query('tasks', where: 'taskStartTime = ?', whereArgs: [date], orderBy: 'taskStartTime');
     return [
-      for (final {'id': id as int, 'description': description as String, 'taskStartTime': taskStartTime as int, 'taskEndTime': taskEndTime as int}
+      for (final {'id': id as int, 'description': description as String, 'taskStartTime': taskStartTime as int, 'taskEndTime': taskEndTime as int, 'isSynced': isSynced as bool}
       in taskMaps)
       TaskData(
           id: id,
           description: description,
           taskStartTime: DateTime.fromMillisecondsSinceEpoch(taskStartTime),
-          taskEndTime: DateTime.fromMillisecondsSinceEpoch(taskEndTime)
+          taskEndTime: DateTime.fromMillisecondsSinceEpoch(taskEndTime),
+          isSynced: isSynced,
       )
     ];
   }
