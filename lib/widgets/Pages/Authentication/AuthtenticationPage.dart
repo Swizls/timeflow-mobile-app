@@ -9,10 +9,10 @@ class AuthenticationPage extends StatelessWidget {
 
   final TextEditingController _loginController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextStyle _textStyle = TextStyle(fontSize: 50);
-  final TextStyle _buttonTextStyle = TextStyle(fontSize: 30);
+  final TextStyle _textStyle = TextStyle(fontSize: 40);
+  final TextStyle _buttonTextStyle = TextStyle(fontSize: 20);
 
-  VoidCallback? onAuthSuccess;
+  late VoidCallback? onAuthSuccess;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class AuthenticationPage extends StatelessWidget {
                 SizedBox(height: 20),
                 TextField(
                   decoration: InputDecoration(
-                    labelText: "Passwrod",
+                    labelText: "Password",
                     suffixIcon: Icon(Icons.password),
                   ),
                   obscureText: true,
@@ -60,8 +60,6 @@ class AuthenticationPage extends StatelessWidget {
     final password = _passwordController.text;
 
     bool result = await authenticationService.login(login, password);
-
-    print("Auth result: $result");
 
     if(result)
       onAuthSuccess?.call();

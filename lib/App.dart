@@ -58,7 +58,7 @@ class _AppState extends State<App> {
   Scaffold _authPage() {
     return Scaffold(
         appBar: _appBar(),
-        body: AuthenticationPage(authenticationService: widget.authenticationService,),
+        body: authenticationPage,
     );
   }
 

@@ -18,7 +18,7 @@ void main() async {
   await databaseController.create();
 
   var prefsService = SharedPreferencesService();
-  prefsService.init();
+  await prefsService.init();
 
   runApp(App(configService: ConfigService(), authenticationService: AuthenticationService(prefsService),));
 }

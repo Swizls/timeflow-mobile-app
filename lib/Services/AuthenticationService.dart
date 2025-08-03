@@ -19,7 +19,7 @@ class AuthenticationService{
 
     isAuthenticated = response.statusCode == 200;
 
-    String employeeID = jsonDecode(jsonDecode(response.body)['id']);
+    String employeeID = jsonDecode(response.body)['id'];
 
     prefsService.setValueByKey<String>("employeeID", employeeID);
 
