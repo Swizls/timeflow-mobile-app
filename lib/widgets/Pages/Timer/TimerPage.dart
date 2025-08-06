@@ -1,5 +1,6 @@
 import 'package:fabro_timer/Controllers/TimerController.dart';
 import 'package:flutter/material.dart';
+import '../../../Services/ServiceLocator.dart';
 import '../../../Services/SharedPreferencesService.dart';
 import 'TaskInput.dart';
 import 'TimerWidget.dart';
@@ -11,7 +12,7 @@ class TimerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     var textEditingController = TextEditingController();
 
-    var controller = TimerController(taskTextField: textEditingController);
+    var controller = TimerController(prefService: ServiceLocator.get<SharedPreferencesService>(),taskTextField: textEditingController);
     controller.initializeTimer();
 
     var taskInputWidget = TaskInput(textEditingController: textEditingController, timerController: controller, onPressCallback: controller.onTimerButtonPress);

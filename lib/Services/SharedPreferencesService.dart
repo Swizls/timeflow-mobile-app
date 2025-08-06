@@ -1,11 +1,10 @@
+import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class SharedPreferencesService{
-  late SharedPreferences prefs;
+class SharedPreferencesService extends IService{
+  SharedPreferencesService(this.prefs);
 
-  Future<void> init() async{
-    prefs = await SharedPreferences.getInstance();
-  }
+  final SharedPreferences prefs;
 
   T? getValueByKey<T>(String key){
     return prefs.get(key) as T;

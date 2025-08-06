@@ -1,9 +1,12 @@
 import 'package:fabro_timer/Services/AuthenticationService.dart';
+import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fabro_timer/DatabaseController.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
+
 
 import 'App.dart';
 import 'Services/ConfigService.dart';
@@ -17,8 +20,8 @@ void main() async {
   var databaseController = DatabaseController();
   await databaseController.create();
 
-  var prefsService = SharedPreferencesService();
-  await prefsService.init();
+  var prefsService = SharedPreferencesService(await SharedPreferences.getInstance());
+  ServiceLocator.register(prefsService);
 
   runApp(App(configService: ConfigService(), authenticationService: AuthenticationService(prefsService),));
 }

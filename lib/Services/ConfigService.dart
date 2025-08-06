@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
-class ConfigService{
+class ConfigService extends IService{
   static const String configName = "settings.json";
 
   VoidCallback? onSalaryRateChanged;

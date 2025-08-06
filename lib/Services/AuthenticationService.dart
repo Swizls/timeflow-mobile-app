@@ -1,9 +1,10 @@
 import 'dart:convert';
 
+import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/Services/SharedPreferencesService.dart';
 import 'package:http/http.dart' as http;
 
-class AuthenticationService{
+class AuthenticationService extends IService{
   AuthenticationService(this.prefsService);
 
   static const String API_URL = "http://fabrotimerapi-production.up.railway.app";

@@ -4,6 +4,7 @@ import 'package:fabro_timer/widgets/Pages/Statistics/StatisticPage.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/TaskPage.dart';
 import 'package:fabro_timer/widgets/Pages/Timer/TimerPage.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import 'Controllers/TaskController.dart';
 import 'Services/AuthenticationService.dart';
@@ -49,7 +50,7 @@ class _AppState extends State<App> {
 
   //WIDGETS
   Widget _buildHome() {
-    if(widget.authenticationService.isAuthenticated)
+    if(widget.authenticationService.isAuthenticated || kIsWeb)
       return _mainHome();
     else
       return _authPage();
@@ -66,12 +67,12 @@ class _AppState extends State<App> {
     return DefaultTabController(
     length: 3,
     child: Scaffold(
-      drawer: SafeArea(
-        child: Drawer(
-          width: 200,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.zero,
-          ),
+      drawer: Drawer(
+        width: 200,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+        ),
+        child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(10),
             child: Column(
