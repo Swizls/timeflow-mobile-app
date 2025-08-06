@@ -114,6 +114,11 @@ class _AppState extends State<App> {
                               controller: TextEditingController(text: salary.toString()),
                               textAlign: TextAlign.center,
                               onChanged: (value) async{
+                                if(value.isEmpty)
+                                  return;
+
+                                value = value.replaceAll(",", ".");
+
                                 await widget.configService.setSalaryRate(double.parse(value));
                               },
                             );
