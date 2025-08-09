@@ -14,7 +14,7 @@ class ConfigService extends IService{
 
   Future<void> init() async => salaryRate = await getSalaryRate();
 
-  static Future<double>  getSalaryRate() async{
+  static Future<double> getSalaryRate() async{
     final configFile = await _getConfigFile();
 
     if(!await configFile.exists()){

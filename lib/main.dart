@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
-
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'App.dart';
 import 'Services/ConfigService.dart';
@@ -23,6 +23,7 @@ void main() async {
   var prefsService = SharedPreferencesService(await SharedPreferences.getInstance());
   var configService = ConfigService();
 
+  await dotenv.load();
   await configService.init();
 
   ServiceLocator.register(prefsService);
