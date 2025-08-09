@@ -1,11 +1,10 @@
+import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:flutter/material.dart';
 
 import '../../../Services/AuthenticationService.dart';
 
 class AuthenticationPage extends StatefulWidget {
-  AuthenticationPage({super.key, required this.authenticationService});
-
-  final AuthenticationService authenticationService;
+  AuthenticationPage({super.key});
 
   @override
   State<AuthenticationPage> createState() => _AuthenticationPageState();
@@ -18,10 +17,18 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
   final TextStyle _textStyle = TextStyle(fontSize: 40);
   final TextStyle _buttonTextStyle = TextStyle(fontSize: 20);
 
+  late AuthenticationService _authService;
+
   bool _isLoading = false;
 
   String? _loginErrorText;
   String? _passwordErrorText;
+
+  @override
+  void initState() {
+    super.initState();
+    _authService = ServiceLocator.get<AuthenticationService>();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +45,7 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
     final login = _loginController.text;
     final password = _passwordController.text;
 
-    bool result = await widget.authenticationService.login(login, password);
+    bool result = await _authService.login(login, password);
 
     if(result) {
       Navigator.pushNamed(context, "/home");

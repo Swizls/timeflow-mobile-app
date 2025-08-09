@@ -6,14 +6,16 @@ import 'package:http/http.dart' as http;
 
 class AuthenticationService extends IService{
   AuthenticationService(this.prefsService){
-    // isAuthenticated = prefsService.isKeyExists(EMPLOYEE_ID_KEY);
+    _isAuthenticated = prefsService.isKeyExists(EMPLOYEE_ID_KEY);
   }
 
   static const String EMPLOYEE_ID_KEY = "employeeID";
 
   final SharedPreferencesService prefsService;
 
-  bool isAuthenticated = false;
+  bool _isAuthenticated = false;
+
+  bool get isAuthenticated => _isAuthenticated;
 
   Future<bool> login(String login, String password) async{
     String query = "login=$login&password=$password";
@@ -28,7 +30,7 @@ class AuthenticationService extends IService{
     }
 
     if(response.statusCode == 200){
-      isAuthenticated = true;
+      _isAuthenticated = true;
       String employeeID = jsonDecode(response.body)['id'];
       prefsService.setValueByKey<String>(EMPLOYEE_ID_KEY, employeeID);
     }

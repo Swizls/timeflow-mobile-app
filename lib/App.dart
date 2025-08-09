@@ -1,6 +1,5 @@
 import 'package:fabro_timer/Models/TaskModel.dart';
 import 'package:fabro_timer/Services/ServiceLocator.dart';
-import 'package:fabro_timer/Services/SynchronizationService.dart';
 import 'package:fabro_timer/widgets/Pages/Authentication/AuthtenticationPage.dart';
 import 'package:fabro_timer/widgets/Pages/Statistics/StatisticPage.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/TaskPage.dart';
@@ -13,10 +12,9 @@ import 'Services/AuthenticationService.dart';
 import 'Services/ConfigService.dart';
 
 class App extends StatefulWidget {
-  App({super.key, required this.configService, required this.authenticationService});
+  App({super.key, required this.configService});
 
   final ConfigService configService;
-  final AuthenticationService authenticationService;
 
   static const String title = 'FabroTimer';
   static const ColorScheme darkTheme = ColorScheme.dark(brightness: Brightness.dark);
@@ -35,7 +33,7 @@ class _AppState extends State<App> {
   @override
   void initState() {
     super.initState();
-    authenticationPage = AuthenticationPage(authenticationService: widget.authenticationService);
+    authenticationPage = AuthenticationPage();
     widget.configService.onSalaryRateChanged = updateState;
     salary = widget.configService.salaryRate;
   }
@@ -54,7 +52,7 @@ class _AppState extends State<App> {
       },
       color: Colors.black12,
       theme: ThemeData(colorScheme: App.selectedTheme),
-      home: authenticationPage.authenticationService.isAuthenticated ? _buildMainHome() : authenticationPage,
+      home: ServiceLocator.get<AuthenticationService>().isAuthenticated ? _buildMainHome() : authenticationPage,
       debugShowCheckedModeBanner: false,
     );
   }
@@ -92,37 +90,62 @@ class _AppState extends State<App> {
           children: [
             Text('Settings'),
             SizedBox(height: 20,),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              spacing: 10,
-              children: [
-                Text("Salary rate"),
-                Expanded(
-                  child: SizedBox(
-                    height: 40,
-                    child: TextField(
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        border: UnderlineInputBorder(
-                          borderSide: BorderSide(strokeAlign: 100)
+            Expanded(
+              child: Column(
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    spacing: 10,
+                    children: [
+                      Text("Salary rate"),
+                      Expanded(
+                        child: SizedBox(
+                          height: 40,
+                          child: TextField(
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              isDense: true,
+                              border: UnderlineInputBorder(
+                                borderSide: BorderSide(strokeAlign: 100)
+                              ),
+                            ),
+                            controller: TextEditingController(text: salary.toString()),
+                            textAlign: TextAlign.center,
+                            onChanged: (value) async{
+                              if(value.isEmpty)
+                                return;
+
+                              value = value.replaceAll(",", ".");
+
+                              await widget.configService.setSalaryRate(double.parse(value));
+                            },
+                          ),
                         ),
                       ),
-                      controller: TextEditingController(text: salary.toString()),
-                      textAlign: TextAlign.center,
-                      onChanged: (value) async{
-                        if(value.isEmpty)
-                          return;
-
-                        value = value.replaceAll(",", ".");
-
-                        await widget.configService.setSalaryRate(double.parse(value));
-                      },
-                    ),
+                      Text("\u{20AC}/h"),
+                    ],
                   ),
-                ),
-                Text("\u{20AC}/h"),
-              ],
+                ],
+              ),
+            ),
+            Builder(
+              builder: (context) {
+                return OutlinedButton(
+                    onPressed: () {
+                      ServiceLocator.get<AuthenticationService>().logout();
+                      Navigator.pushNamed(context, '/auth');
+                    },
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text("Logout"),
+                        SizedBox(width: 20,),
+                        Icon(Icons.logout),
+                      ],
+                    )
+                );
+              }
             ),
           ],
         );

@@ -27,14 +27,18 @@ void main() async {
   Globals.ApiUrl = kReleaseMode ? dotenv.env['API_URL'] : dotenv.env['DEVELOPMENT_API_URL'];
 
   var prefsService = SharedPreferencesService(await SharedPreferences.getInstance());
+  var authService = AuthenticationService(prefsService);
   var syncService = SynchronizationService(TaskModel());
   var configService = ConfigService();
 
   ServiceLocator.register(prefsService);
   ServiceLocator.register(syncService);
+  ServiceLocator.register(authService);
 
   await configService.init();
-  await syncService.sync();
+  
+  if(authService.isAuthenticated)
+    await syncService.sync();
 
-  runApp(App(configService: configService, authenticationService: AuthenticationService(prefsService),));
+  runApp(App(configService: configService,));
 }
