@@ -100,15 +100,15 @@ class _AppState extends State<App> {
                 spacing: 10,
                 children: [
                   Text("Salary rate"),
-                  SizedBox(
-                      width: 50,
-                      height: 50,
+                  Expanded(
+                    child: SizedBox(
+                      height: 40,
                       child: TextField(
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          border: OutlineInputBorder(
-                            gapPadding: 0,
-                            borderSide: BorderSide(style: BorderStyle.values.first)
+                          isDense: true,
+                          border: UnderlineInputBorder(
+                            borderSide: BorderSide(strokeAlign: 100)
                           ),
                         ),
                         controller: TextEditingController(text: salary.toString()),
@@ -121,7 +121,8 @@ class _AppState extends State<App> {
 
                           await widget.configService.setSalaryRate(double.parse(value));
                         },
-                      )
+                      ),
+                    ),
                   ),
                   Text("\u{20AC}/h"),
                 ],
