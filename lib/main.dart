@@ -1,5 +1,7 @@
+import 'package:fabro_timer/Models/TaskModel.dart';
 import 'package:fabro_timer/Services/AuthenticationService.dart';
 import 'package:fabro_timer/Services/ServiceLocator.dart';
+import 'package:fabro_timer/Services/SynchronizationService.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fabro_timer/DatabaseController.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +11,7 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'App.dart';
+import 'Globals.dart';
 import 'Services/ConfigService.dart';
 import 'Services/SharedPreferencesService.dart';
 
@@ -20,13 +23,18 @@ void main() async {
   var databaseController = DatabaseController();
   await databaseController.create();
 
+  await dotenv.load();
+  Globals.ApiUrl = kReleaseMode ? dotenv.env['API_URL'] : dotenv.env['DEVELOPMENT_API_URL'];
+
   var prefsService = SharedPreferencesService(await SharedPreferences.getInstance());
+  var syncService = SynchronizationService(TaskModel());
   var configService = ConfigService();
 
-  await dotenv.load();
-  await configService.init();
-
   ServiceLocator.register(prefsService);
+  ServiceLocator.register(syncService);
+
+  await configService.init();
+  await syncService.sync();
 
   runApp(App(configService: configService, authenticationService: AuthenticationService(prefsService),));
 }

@@ -1,7 +1,7 @@
 import 'dart:convert';
+import 'package:fabro_timer/Globals.dart';
 import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/Services/SharedPreferencesService.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
 class AuthenticationService extends IService{
@@ -21,7 +21,7 @@ class AuthenticationService extends IService{
     var response;
 
     try{
-      response = await http.get(Uri.parse("${dotenv.env['API_URL']}/auth?$query"));
+      response = await http.get(Uri.parse("${Globals.ApiUrl}/auth?$query"));
     }
     catch(e){
       throw Exception(e);

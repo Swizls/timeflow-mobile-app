@@ -1,4 +1,6 @@
 import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/Services/ServiceLocator.dart';
+import 'package:fabro_timer/Services/SynchronizationService.dart';
 import 'package:fabro_timer/widgets/Pages/Authentication/AuthtenticationPage.dart';
 import 'package:fabro_timer/widgets/Pages/Statistics/StatisticPage.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/TaskPage.dart';
@@ -91,47 +93,51 @@ class _AppState extends State<App> {
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Column(
-            children: [
-              Text('Settings'),
-              SizedBox(height: 20,),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                spacing: 10,
-                children: [
-                  Text("Salary rate"),
-                  Expanded(
-                    child: SizedBox(
-                      height: 40,
-                      child: TextField(
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          border: UnderlineInputBorder(
-                            borderSide: BorderSide(strokeAlign: 100)
-                          ),
-                        ),
-                        controller: TextEditingController(text: salary.toString()),
-                        textAlign: TextAlign.center,
-                        onChanged: (value) async{
-                          if(value.isEmpty)
-                            return;
-
-                          value = value.replaceAll(",", ".");
-
-                          await widget.configService.setSalaryRate(double.parse(value));
-                        },
-                      ),
-                    ),
-                  ),
-                  Text("\u{20AC}/h"),
-                ],
-              ),
-            ],
-          ),
+          child: _buildDrawerContent(),
         ),
       ),
     );
+  }
+
+  Column _buildDrawerContent() {
+    return Column(
+          children: [
+            Text('Settings'),
+            SizedBox(height: 20,),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              spacing: 10,
+              children: [
+                Text("Salary rate"),
+                Expanded(
+                  child: SizedBox(
+                    height: 40,
+                    child: TextField(
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: UnderlineInputBorder(
+                          borderSide: BorderSide(strokeAlign: 100)
+                        ),
+                      ),
+                      controller: TextEditingController(text: salary.toString()),
+                      textAlign: TextAlign.center,
+                      onChanged: (value) async{
+                        if(value.isEmpty)
+                          return;
+
+                        value = value.replaceAll(",", ".");
+
+                        await widget.configService.setSalaryRate(double.parse(value));
+                      },
+                    ),
+                  ),
+                ),
+                Text("\u{20AC}/h"),
+              ],
+            ),
+          ],
+        );
   }
 
   AppBar _buildAppBar() {
