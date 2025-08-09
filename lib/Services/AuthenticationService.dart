@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 
 class AuthenticationService extends IService{
   AuthenticationService(this.prefsService){
-    isAuthenticated = prefsService.isKeyExists("employeeID");
+    // isAuthenticated = prefsService.isKeyExists(EMPLOYEE_ID_KEY);
   }
 
   static const String EMPLOYEE_ID_KEY = "employeeID";
@@ -27,11 +27,11 @@ class AuthenticationService extends IService{
       throw Exception(e);
     }
 
-    isAuthenticated = response.statusCode == 200;
-
-    String employeeID = jsonDecode(response.body)['id'];
-
-    prefsService.setValueByKey<String>(EMPLOYEE_ID_KEY, employeeID);
+    if(response.statusCode == 200){
+      isAuthenticated = true;
+      String employeeID = jsonDecode(response.body)['id'];
+      prefsService.setValueByKey<String>(EMPLOYEE_ID_KEY, employeeID);
+    }
 
     return isAuthenticated;
   }

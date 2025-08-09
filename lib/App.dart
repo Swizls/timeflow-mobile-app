@@ -28,7 +28,7 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
-  AuthenticationPage? authenticationPage;
+  late AuthenticationPage authenticationPage;
 
   late double salary;
 
@@ -36,7 +36,6 @@ class _AppState extends State<App> {
   void initState() {
     super.initState();
     authenticationPage = AuthenticationPage(authenticationService: widget.authenticationService);
-    authenticationPage?.onAuthSuccess = updateState;
     widget.configService.onSalaryRateChanged = updateState;
     salary = widget.configService.salaryRate;
   }
@@ -49,25 +48,14 @@ class _AppState extends State<App> {
   Widget build(BuildContext context) {
     return MaterialApp(
       initialRoute: '/',
+      routes: {
+        "/home": (context) => _buildMainHome(),
+        "/auth": (context) => authenticationPage,
+      },
       color: Colors.black12,
       theme: ThemeData(colorScheme: App.selectedTheme),
-      home: _buildHome(),
+      home: authenticationPage.authenticationService.isAuthenticated ? _buildMainHome() : authenticationPage,
       debugShowCheckedModeBanner: false,
-    );
-  }
-
-  //WIDGETS
-  Widget _buildHome() {
-    if(widget.authenticationService.isAuthenticated || kIsWeb)
-      return _buildMainHome();
-    else
-      return _buildAuthPage();
-  }
-
-  Scaffold _buildAuthPage() {
-    return Scaffold(
-        appBar: _buildAppBar(),
-        body: authenticationPage,
     );
   }
 
