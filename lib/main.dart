@@ -21,7 +21,11 @@ void main() async {
   await databaseController.create();
 
   var prefsService = SharedPreferencesService(await SharedPreferences.getInstance());
+  var configService = ConfigService();
+
+  await configService.init();
+
   ServiceLocator.register(prefsService);
 
-  runApp(App(configService: ConfigService(), authenticationService: AuthenticationService(prefsService),));
+  runApp(App(configService: configService, authenticationService: AuthenticationService(prefsService),));
 }

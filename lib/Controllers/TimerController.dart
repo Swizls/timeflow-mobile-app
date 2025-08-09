@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 import 'package:fabro_timer/Models/TaskModel.dart';
-import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/Services/SharedPreferencesService.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -10,7 +9,7 @@ typedef TimerUpdateCallback = void Function(int seconds, int minutes, int hours)
 class TimerController {
   TimerController({required this.prefService, required this.taskTextField}) :
         _model = TaskModel(),
-        _countTimeStart = DateTime.now();
+        countTimeStart = DateTime.now();
 
   static const String START_TIME_KEY = "countTimeStart";
 
@@ -19,7 +18,7 @@ class TimerController {
   final TextEditingController taskTextField;
   late SharedPreferencesService prefService;
 
-  DateTime? _countTimeStart;
+  DateTime? countTimeStart;
   bool _isTimerStarted = false;
 
   TimerUpdateCallback? _onUpdate;
@@ -27,14 +26,14 @@ class TimerController {
   VoidCallback? onTimerStart;
   VoidCallback? onTimerEnd;
 
-  Duration get difference => DateTime.now().difference(_countTimeStart!);
+  Duration get difference => DateTime.now().difference(countTimeStart!);
 
   bool get isTimerStarted => _isTimerStarted;
 
   Future<void> initializeTimer() async{
-    _countTimeStart = _getCountdownTimeFromPrefs();
+    countTimeStart = _getCountdownTimeFromPrefs();
 
-    if(_countTimeStart != null) {
+    if(countTimeStart != null) {
       resumeTimer();
     }
   }
@@ -47,17 +46,17 @@ class TimerController {
 
   void startTimer(){
     _isTimerStarted = true;
-    _countTimeStart = DateTime.now();
+    countTimeStart = DateTime.now();
     _updateTimer();
     onTimerStart?.call();
 
-    _setCountdownTimeStartInPrefs(_countTimeStart);
+    _setCountdownTimeStartInPrefs(countTimeStart);
   }
 
   void stopTimer() {
     TaskData data = TaskData(
         description: taskTextField.text,
-        taskStartTime: _countTimeStart!,
+        taskStartTime: countTimeStart!,
         taskEndTime: DateTime.now(),
         isSynced: false,
     );

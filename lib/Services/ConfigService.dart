@@ -10,7 +10,11 @@ class ConfigService extends IService{
 
   VoidCallback? onSalaryRateChanged;
 
-  static Future<double> getSalaryRate() async{
+  double salaryRate = 0;
+
+  Future<void> init() async => salaryRate = await getSalaryRate();
+
+  static Future<double>  getSalaryRate() async{
     final configFile = await _getConfigFile();
 
     if(!await configFile.exists()){

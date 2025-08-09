@@ -31,8 +31,7 @@ class _TimerWidgetState extends State<TimerWidget>{
   }
 
   void onTimerStart(){
-    DateTime startTime =  DateTime.now();
-    startAtText = 'Started at: ${startTime.hour}:${startTime.minute}';
+    startAtText = 'Started at: ${widget.controller.countTimeStart?.hour}:${widget.controller.countTimeStart?.minute}';
   }
 
   void onTimeEnd(){
@@ -52,6 +51,16 @@ class _TimerWidgetState extends State<TimerWidget>{
 
   @override
   Widget build(BuildContext context) {
+
+    if(widget.controller.isTimerStarted)
+      startAtText = 'Started at: ${widget.controller.countTimeStart?.hour}:${widget.controller.countTimeStart?.minute}';
+    else
+      startAtText = '';
+
+    _seconds = widget.controller.difference.inSeconds % 60;
+    _minutes = widget.controller.difference.inMinutes % 60;
+    _hours = widget.controller.difference.inHours;
+
     return SizedBox(
       height: double.infinity,
       child: Column(

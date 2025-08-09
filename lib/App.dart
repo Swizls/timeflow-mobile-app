@@ -28,14 +28,20 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   AuthenticationPage? authenticationPage;
 
+  late double salary;
+
   @override
   void initState() {
     super.initState();
     authenticationPage = AuthenticationPage(authenticationService: widget.authenticationService);
     authenticationPage?.onAuthSuccess = updateState;
+    widget.configService.onSalaryRateChanged = updateState;
+    salary = widget.configService.salaryRate;
   }
 
-  void updateState() => setState(() {});
+  Future<void> updateState() async {
+    salary = await ConfigService.getSalaryRate();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,97 +57,83 @@ class _AppState extends State<App> {
   //WIDGETS
   Widget _buildHome() {
     if(widget.authenticationService.isAuthenticated || kIsWeb)
-      return _mainHome();
+      return _buildMainHome();
     else
-      return _authPage();
+      return _buildAuthPage();
   }
 
-  Scaffold _authPage() {
+  Scaffold _buildAuthPage() {
     return Scaffold(
-        appBar: _appBar(),
+        appBar: _buildAppBar(),
         body: authenticationPage,
     );
   }
 
-  DefaultTabController _mainHome() {
+  DefaultTabController _buildMainHome() {
     return DefaultTabController(
     length: 3,
     child: Scaffold(
-      drawer: Drawer(
-        width: 200,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Column(
-              children: [
-                Text('Settings'),
-                SizedBox(height: 20,),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  spacing: 10,
-                  children: [
-                    Text("Salary rate"),
-                    SizedBox(
-                        width: 50,
-                        height: 50,
-                        child: FutureBuilder(
-                          future: ConfigService.getSalaryRate(),
-                          builder: (context, asyncSnapshot) {
-                            if(asyncSnapshot.connectionState == ConnectionState.waiting){
-                              return Center(
-                                child: SizedBox(
-                                    width: 200,
-                                    height: 200,
-                                    child: CircularProgressIndicator()
-                                ),
-                              );
-                            }
-
-                            if(asyncSnapshot.hasError){
-                              return Text("Salary not found");
-                            }
-
-                            final double salary = asyncSnapshot.data!;
-
-                            return TextField(
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                border: OutlineInputBorder(),
-                              ),
-                              controller: TextEditingController(text: salary.toString()),
-                              textAlign: TextAlign.center,
-                              onChanged: (value) async{
-                                if(value.isEmpty)
-                                  return;
-
-                                value = value.replaceAll(",", ".");
-
-                                await widget.configService.setSalaryRate(double.parse(value));
-                              },
-                            );
-                          }
-                        )
-                    ),
-                    Text("\u{20AC}/h"),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
       resizeToAvoidBottomInset: true,
-      appBar: _appBar(),
-      body: _body(),
-      bottomNavigationBar: _tapBar(),
+      drawer: _buildDrawer(),
+      appBar: _buildAppBar(),
+      body: _buildBody(),
+      bottomNavigationBar: _buildTapBar(),
     ),
   );
   }
 
-  AppBar _appBar() {
+  Drawer _buildDrawer() {
+    return Drawer(
+      width: 200,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            children: [
+              Text('Settings'),
+              SizedBox(height: 20,),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                spacing: 10,
+                children: [
+                  Text("Salary rate"),
+                  SizedBox(
+                      width: 50,
+                      height: 50,
+                      child: TextField(
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                            gapPadding: 0,
+                            borderSide: BorderSide(style: BorderStyle.values.first)
+                          ),
+                        ),
+                        controller: TextEditingController(text: salary.toString()),
+                        textAlign: TextAlign.center,
+                        onChanged: (value) async{
+                          if(value.isEmpty)
+                            return;
+
+                          value = value.replaceAll(",", ".");
+
+                          await widget.configService.setSalaryRate(double.parse(value));
+                        },
+                      )
+                  ),
+                  Text("\u{20AC}/h"),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  AppBar _buildAppBar() {
     return AppBar(
         centerTitle: true,
         title: Text(App.title),
@@ -149,7 +141,7 @@ class _AppState extends State<App> {
   }
 
   //WIDGETS
-  TabBarView _body() {
+  TabBarView _buildBody() {
     TaskController controller = TaskController(TaskModel());
 
     return TabBarView(children: [
@@ -160,7 +152,7 @@ class _AppState extends State<App> {
     );
   }
 
-  TabBar _tapBar() {
+  TabBar _buildTapBar() {
     return TabBar(
       dividerHeight: 0,
       tabs: [
