@@ -60,6 +60,7 @@ class TimerController {
     _model.saveTask(data);
 
     _onUpdate?.call(0, 0, 0);
+    countTimeStart = null;
     taskTextField.clear();
 
     onTimerEnd?.call();
