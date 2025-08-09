@@ -51,15 +51,15 @@ class _TimerWidgetState extends State<TimerWidget>{
 
   @override
   Widget build(BuildContext context) {
-
-    if(widget.controller.isTimerStarted)
+    if(widget.controller.isTimerStarted){
       startAtText = 'Started at: ${widget.controller.countTimeStart?.hour}:${widget.controller.countTimeStart?.minute}';
-    else
+      _seconds = widget.controller.difference.inSeconds % 60;
+      _minutes = widget.controller.difference.inMinutes % 60;
+      _hours = widget.controller.difference.inHours;
+    }
+    else{
       startAtText = '';
-
-    _seconds = widget.controller.difference.inSeconds % 60;
-    _minutes = widget.controller.difference.inMinutes % 60;
-    _hours = widget.controller.difference.inHours;
+    }
 
     return SizedBox(
       height: double.infinity,

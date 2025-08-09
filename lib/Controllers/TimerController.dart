@@ -19,7 +19,6 @@ class TimerController {
   late SharedPreferencesService prefService;
 
   DateTime? countTimeStart;
-  bool _isTimerStarted = false;
 
   TimerUpdateCallback? _onUpdate;
 
@@ -28,7 +27,7 @@ class TimerController {
 
   Duration get difference => DateTime.now().difference(countTimeStart!);
 
-  bool get isTimerStarted => _isTimerStarted;
+  bool get isTimerStarted => countTimeStart != null;
 
   Future<void> initializeTimer() async{
     countTimeStart = _getCountdownTimeFromPrefs();
@@ -39,13 +38,11 @@ class TimerController {
   }
 
   void resumeTimer(){
-    _isTimerStarted = true;
     onTimerStart?.call();
     _updateTimer();
   }
 
   void startTimer(){
-    _isTimerStarted = true;
     countTimeStart = DateTime.now();
     _updateTimer();
     onTimerStart?.call();
@@ -65,7 +62,6 @@ class TimerController {
     _onUpdate?.call(0, 0, 0);
     taskTextField.clear();
 
-    _isTimerStarted = false;
     onTimerEnd?.call();
 
     _setCountdownTimeStartInPrefs(null);
