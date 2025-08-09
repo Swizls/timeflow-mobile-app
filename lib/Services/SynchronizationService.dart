@@ -18,29 +18,32 @@ class SynchronizationService extends IService{
     List<TaskData> tasks = await _taskModel.getTasks();
 
     for(TaskData task in tasks){
-      if(!task.isSynced){
-        var data = {
-            "id" : task.id,
-            "description" : task.description,
-            "taskStartedAt" : task.taskStartTime.toUtc().toIso8601String(),
-            "taskEndedAt" : task.taskEndTime.toUtc().toIso8601String(),
-            "employeeID": ServiceLocator.get<SharedPreferencesService>().getValueByKey<String>(AuthenticationService.EMPLOYEE_ID_KEY),
-        };
+      if(task.isSynced)
+        continue;
 
-        var body = jsonEncode(data);
+      var data = {
+          "id" : task.uuid,
+          "description" : task.description,
+          "taskStartedAt" : task.taskStartTime.toUtc().toIso8601String(),
+          "taskEndedAt" : task.taskEndTime.toUtc().toIso8601String(),
+          "employeeID": ServiceLocator.get<SharedPreferencesService>().getValueByKey<String>(AuthenticationService.EMPLOYEE_ID_KEY),
+      };
 
-        var response = await http.post(Uri.parse("${Globals.ApiUrl}/tasks"), headers: {'Content-Type': 'application/json'}, body: body);
+      var body = jsonEncode(data);
 
-        if(response.statusCode == 200) {
-          task.isSynced = true;
-          await _taskModel.editTask(task);
-        }
-        else{
-          print(response.body);
-          print(response.statusCode);
-          print(Uri.parse("${Globals.ApiUrl}/tasks"));
-          print(Globals.ApiUrl);
-        }
+      var response = await http.post(Uri.parse("${Globals.ApiUrl}/tasks"),
+          headers: {'Content-Type': 'application/json'},
+          body: body);
+
+      if(response.statusCode == 200) {
+        task.isSynced = true;
+        await _taskModel.editTask(task);
+      }
+      else {
+        print(response.body);
+        print(response.statusCode);
+        print(Uri.parse("${Globals.ApiUrl}/tasks"));
+        print(Globals.ApiUrl);
       }
     }
   }

@@ -58,10 +58,11 @@ class DatabaseController{
   static Future<List<TaskData>> getAllTasks() async {
     final List<Map<String, Object?>> taskMaps = await _database.query('tasks');
     return [
-      for (final {'id': id as int, 'description': description as String, 'taskStartTime': taskStartTime as int, 'taskEndTime': taskEndTime as int, 'isSynced': isSynced as int}
+      for (final {'id': id as int, 'uuid': uuid as String, 'description': description as String, 'taskStartTime': taskStartTime as int, 'taskEndTime': taskEndTime as int, 'isSynced': isSynced as int}
       in taskMaps)
         TaskData(
             id: id,
+            uuid: uuid,
             description: description,
             taskStartTime: DateTime.fromMillisecondsSinceEpoch(taskStartTime),
             taskEndTime: DateTime.fromMillisecondsSinceEpoch(taskEndTime),
