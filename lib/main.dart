@@ -36,7 +36,7 @@ void main() async {
   ServiceLocator.register(authService);
 
   await configService.init();
-  
+
   if(authService.isAuthenticated)
     await syncService.sync();
 

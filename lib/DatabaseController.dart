@@ -2,25 +2,51 @@ import 'package:flutter/widgets.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:uuid/uuid.dart';
 
 import 'DataModels/TaskDataModel.dart';
 
 class DatabaseController{
   static late Database _database;
-  String createQuery =
-  "CREATE TABLE tasks(id INTEGER PRIMARY KEY, description TEXT, taskStartTime DATE, taskEndTime DATE DEFAULT CURRENT_TIMESTAMP)";
-  String updateQuery =
-  "ALTER TABLE tasks ADD COLUMN isSynced BOOLEAN DEFAULT FALSE";
 
   Future<void> create() async {
     WidgetsFlutterBinding.ensureInitialized();
 
     _database = await openDatabase(
       join(await getDatabasesPath(), 'fabroTracker.db'),
-      onCreate: (db, version) async => await db.execute(createQuery),
-      onUpgrade: (db, version, integer) async => await db.execute(updateQuery),
-      version: 2,
+      onCreate: (db, version) async {
+        var batch = db.batch();
+        _createTaskTableV3(batch);
+        batch.commit();
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        var batch = db.batch();
+        if(oldVersion < 2){
+          _updateTaskTableFromV1ToV2(batch);
+        }
+        if(oldVersion < 3){
+          _updateTaskTableFromV2ToV3(batch);
+        }
+
+        await batch.commit();
+
+        if(oldVersion == 2)
+          await _generateUUIDs();
+      },
+      version: 3,
     );
+  }
+
+  void _createTaskTableV3(Batch batch) async {
+    batch.execute("CREATE TABLE tasks(id INTEGER PRIMARY KEY, uuid TEXT UNIQUE, description TEXT, taskStartTime DATE, taskEndTime DATE DEFAULT CURRENT_TIMESTAMP, isSynced BOOLEAN DEFAULT FALSE)");
+  }
+
+  void _updateTaskTableFromV1ToV2(Batch batch){
+    batch.execute("ALTER TABLE tasks ADD COLUMN isSynced BOOLEAN DEFAULT FALSE");
+  }
+
+  void _updateTaskTableFromV2ToV3(Batch batch){
+    batch.execute("ALTER TABLE tasks ADD COLUMN uuid TEXT NOT NULL");
   }
 
   static Future<void> insertTask({required TaskData dataModel}) async {
@@ -71,5 +97,16 @@ class DatabaseController{
 
   static Future<TaskData> getTask(int id) async {
     return await _database.query('tasks', where: 'id = ?', whereArgs: [id]).then((value) => TaskData.fromMap(value[0]));
+  }
+
+  Future<void> _generateUUIDs() async{
+    var uuid = Uuid();
+
+    List<TaskData> tasks = await getAllTasks();
+
+    for(var task in tasks){
+      task.uuid = uuid.v1();
+      await editTask(dataModel: task);
+    }
   }
 }

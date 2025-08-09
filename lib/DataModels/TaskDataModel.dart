@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:uuid/uuid.dart';
+
 class TaskData{
   final int? id;
+  String? uuid;
   String description;
   DateTime taskStartTime;
   DateTime taskEndTime;
@@ -9,9 +12,12 @@ class TaskData{
 
   Duration get duration => taskEndTime.difference(taskStartTime);
 
-  TaskData({this.id, required this.description, required this.taskStartTime, required this.taskEndTime, required this.isSynced});
+  TaskData({this.id, this.uuid, required this.description, required this.taskStartTime, required this.taskEndTime, required this.isSynced}){
+    uuid ??= Uuid().v1();
+  }
   TaskData.empty() :
     id = null,
+    uuid = null,
     description = '',
     taskStartTime = DateTime.now(),
     taskEndTime = DateTime.now(),
@@ -20,6 +26,7 @@ class TaskData{
   Map<String, Object?> toMap(){
     return {
       'id': id,
+      'uuid': uuid,
       'description': description,
       'taskStartTime': taskStartTime.millisecondsSinceEpoch,
       'taskEndTime': taskEndTime.millisecondsSinceEpoch,
@@ -30,6 +37,7 @@ class TaskData{
   static FutureOr<TaskData> fromMap(Map<String, Object?> value) {
     return TaskData(
       id: value['id'] as int,
+      uuid: value['uuid'] as String,
       description: value['description'] as String,
       taskStartTime: DateTime.fromMillisecondsSinceEpoch(value['taskStartTime'] as int),
       taskEndTime: DateTime.fromMillisecondsSinceEpoch(value['taskEndTime'] as int),
