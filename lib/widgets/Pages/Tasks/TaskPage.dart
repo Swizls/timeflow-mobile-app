@@ -37,7 +37,7 @@ class _TaskPageState extends State<TaskPage> {
                   return CircularProgressIndicator();
                 }
                 if(snapshot.hasError){
-                  return Text("Tasks not found");
+                  return Text("Tasks not found.\nError: ${snapshot.error}\nStackTrace: ${snapshot.stackTrace}");
                 }
                 final tasks = snapshot.data!;
 

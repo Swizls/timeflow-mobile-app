@@ -20,25 +20,23 @@ class DatabaseController{
         batch.commit();
       },
       onUpgrade: (db, oldVersion, newVersion) async {
+        print('$oldVersion');
         var batch = db.batch();
-        if(oldVersion < 2){
+        if(oldVersion == 1){
           _updateTaskTableFromV1ToV2(batch);
         }
-        if(oldVersion < 3){
+        if(oldVersion == 2){
           _updateTaskTableFromV2ToV3(batch);
         }
 
         await batch.commit();
-
-        if(oldVersion == 2)
-          await _generateUUIDs();
       },
       version: 3,
     );
   }
 
-  void _createTaskTableV3(Batch batch) async {
-    batch.execute("CREATE TABLE tasks(id INTEGER PRIMARY KEY, uuid TEXT UNIQUE, description TEXT, taskStartTime DATE, taskEndTime DATE DEFAULT CURRENT_TIMESTAMP, isSynced BOOLEAN DEFAULT FALSE)");
+  void _createTaskTableV3(Batch batch) {
+    batch.execute("CREATE TABLE tasks(id INTEGER PRIMARY KEY, uuid TEXT UNIQUE NOT NULL, description TEXT, taskStartTime DATE, taskEndTime DATE DEFAULT CURRENT_TIMESTAMP, isSynced BOOLEAN DEFAULT FALSE)");
   }
 
   void _updateTaskTableFromV1ToV2(Batch batch){
@@ -46,7 +44,20 @@ class DatabaseController{
   }
 
   void _updateTaskTableFromV2ToV3(Batch batch){
-    batch.execute("ALTER TABLE tasks ADD COLUMN uuid TEXT NOT NULL");
+    batch.execute("ALTER TABLE tasks RENAME TO tasks_old");
+    batch.execute("CREATE TABLE tasks(id INTEGER PRIMARY KEY, uuid TEXT UNIQUE NOT NULL, description TEXT, taskStartTime DATE, taskEndTime DATE DEFAULT CURRENT_TIMESTAMP, isSynced BOOLEAN DEFAULT FALSE)");
+    batch.execute("""
+    INSERT INTO tasks (id, uuid, description, taskStartTime, taskEndTime, isSynced)
+    SELECT 
+      id, 
+      LOWER(HEX(RANDOMBLOB(16))),
+      description,
+      taskStartTime,
+      taskEndTime,
+      isSynced
+    FROM tasks_old
+  """);
+    batch.execute("DROP TABLE tasks_old");
   }
 
   static Future<void> insertTask({required TaskData dataModel}) async {
@@ -98,16 +109,5 @@ class DatabaseController{
 
   static Future<TaskData> getTask(int id) async {
     return await _database.query('tasks', where: 'id = ?', whereArgs: [id]).then((value) => TaskData.fromMap(value[0]));
-  }
-
-  Future<void> _generateUUIDs() async{
-    var uuid = Uuid();
-
-    List<TaskData> tasks = await getAllTasks();
-
-    for(var task in tasks){
-      task.uuid = uuid.v1();
-      await editTask(dataModel: task);
-    }
   }
 }
