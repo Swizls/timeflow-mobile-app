@@ -21,7 +21,7 @@ class SynchronizationService extends IService{
       if(task.isSynced)
         continue;
 
-      var data = {
+      Map<String, String?> data = {
           "id" : task.uuid,
           "description" : task.description,
           "taskStartedAt" : task.taskStartTime.toUtc().toIso8601String(),
@@ -29,22 +29,54 @@ class SynchronizationService extends IService{
           "employeeID": ServiceLocator.get<SharedPreferencesService>().getValueByKey<String>(AuthenticationService.EMPLOYEE_ID_KEY),
       };
 
-      var body = jsonEncode(data);
-
-      var response = await http.post(Uri.parse("${Globals.ApiUrl}/tasks"),
-          headers: {'Content-Type': 'application/json'},
-          body: body);
-
-      if(response.statusCode == 200) {
-        task.isSynced = true;
-        await _taskModel.editTask(task);
+      if(await _doesTaskExistOnServer(data)) {
+        await _editTaskOnServer(data);
       }
-      else {
-        print(response.body);
-        print(response.statusCode);
-        print(Uri.parse("${Globals.ApiUrl}/tasks"));
-        print(Globals.ApiUrl);
+      else{
+        await _createTaskOnServer(data);
       }
     }
+  }
+
+  Future<bool> _editTaskOnServer(Map<String, String?> data) async{
+    data.remove('employeeID');
+    var body = jsonEncode(data);
+
+    var response = await http.put(Uri.parse("${Globals.ApiUrl}/tasks/${data['id']}"),
+        headers: {'Content-Type': 'application/json'},
+        body: body);
+
+    if(response.statusCode != 204){
+      print(response);
+      return false;
+    }
+    return true;
+  }
+
+  Future<bool> _createTaskOnServer(Map<String, String?> data) async{
+    var body = jsonEncode(data);
+
+    var response = await http.post(Uri.parse("${Globals.ApiUrl}/tasks"),
+        headers: {'Content-Type': 'application/json'},
+        body: body);
+
+    if(response.statusCode != 200){
+      print(response);
+      return false;
+    }
+    return true;
+  }
+
+  Future<bool> _doesTaskExistOnServer(Map<String, String?> data) async{
+    var response = await http.get(Uri.parse("${Globals.ApiUrl}/tasks/${data['id']}"));
+
+    return response.statusCode == 200;
+  }
+
+  void printResponse(http.Response response){
+    print(response.body);
+    print(response.statusCode);
+    print(Uri.parse("${Globals.ApiUrl}/tasks"));
+    print(Globals.ApiUrl);
   }
 }

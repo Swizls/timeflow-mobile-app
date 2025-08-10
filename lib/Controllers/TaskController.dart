@@ -55,7 +55,12 @@ class TaskController{
   }
 
   void editTask(TaskData editedTask) async{
+    editedTask.isSynced = false;
+
     await _model.editTask(editedTask);
+
+    ServiceLocator.get<SynchronizationService>().sync();
+
     for (var callback in onEditListeners) {
       callback.call(editedTask.id!);
     }
