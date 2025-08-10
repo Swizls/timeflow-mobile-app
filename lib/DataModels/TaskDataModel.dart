@@ -17,7 +17,7 @@ class TaskData{
   }
   TaskData.empty() :
     id = null,
-    uuid = null,
+    uuid = Uuid().v1(),
     description = '',
     taskStartTime = DateTime.now(),
     taskEndTime = DateTime.now(),

@@ -5,7 +5,10 @@ class MockTaskModel extends TaskModel {
   List<TaskData> tasks = [];
 
   @override
-  Future<void> saveTask(TaskData data) async => tasks.add(data);
+  Future<bool> saveTask(TaskData data) async {
+    tasks.add(data);
+    return true;
+  }
 
   @override
   Future<TaskData> getTask(int id) async => tasks.firstWhere((element) => element.id == id);

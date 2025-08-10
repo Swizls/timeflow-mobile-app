@@ -1,4 +1,6 @@
 import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/Services/ServiceLocator.dart';
+import 'package:fabro_timer/Services/SynchronizationService.dart';
 import 'package:fabro_timer/widgets/Forms/FormInteractionStrategies/AddTaskStrategy.dart';
 import 'package:flutter/material.dart';
 import '../DataModels/TaskDataModel.dart';
@@ -17,7 +19,11 @@ class TaskController{
   TaskController(this._model);
 
   Future<void> addTask(TaskData data) async{
-    await _model.saveTask(data);
+    if(await _model.saveTask(data) == false)
+      return;
+
+    ServiceLocator.get<SynchronizationService>().sync();
+
     for (var element in onTaskAdd) {
       element.call();
     }

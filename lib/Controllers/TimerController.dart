@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 import 'package:fabro_timer/Models/TaskModel.dart';
 import 'package:fabro_timer/Services/SharedPreferencesService.dart';
@@ -7,13 +8,12 @@ import 'package:flutter/cupertino.dart';
 typedef TimerUpdateCallback = void Function(int seconds, int minutes, int hours);
 
 class TimerController {
-  TimerController({required this.prefService, required this.taskTextField}) :
-        _model = TaskModel(),
+  TimerController({required this.prefService, required TaskController taskController, required this.taskTextField}) : _taskController = taskController,
         countTimeStart = DateTime.now();
 
   static const String START_TIME_KEY = "countTimeStart";
 
-  final TaskModel _model;
+  final TaskController _taskController;
 
   final TextEditingController taskTextField;
   late SharedPreferencesService prefService;
@@ -57,7 +57,8 @@ class TimerController {
         taskEndTime: DateTime.now(),
         isSynced: false,
     );
-    _model.saveTask(data);
+
+    _taskController.addTask(data);
 
     _onUpdate?.call(0, 0, 0);
     countTimeStart = null;

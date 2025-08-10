@@ -2,7 +2,10 @@ import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 import 'package:fabro_timer/DatabaseController.dart';
 
 class TaskModel{
-  Future<void> saveTask(TaskData data) async => await DatabaseController.insertTask(dataModel: data);
+  Future<bool> saveTask(TaskData data) async {
+    await DatabaseController.insertTask(dataModel: data);
+    return true;
+  }
 
   Future<TaskData> getTask(int id) async => await DatabaseController.getTask(id);
     
