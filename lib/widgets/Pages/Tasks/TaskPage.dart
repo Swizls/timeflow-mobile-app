@@ -15,7 +15,7 @@ class TaskPage extends StatefulWidget{
   State<TaskPage> createState() => _TaskPageState();
 }
 
-class _TaskPageState extends State<TaskPage> {
+class _TaskPageState extends State<TaskPage> with AutomaticKeepAliveClientMixin {
   List<TaskBlock> taskBlocks = [];
 
   @override
@@ -25,46 +25,41 @@ class _TaskPageState extends State<TaskPage> {
   }
 
   @override
-  Widget build(BuildContext context) => TaskContainer(
-    taskController: widget.taskController,
-    child: Container(
-        child: Padding(
-          padding: EdgeInsets.all(15),
-          child: FutureBuilder<List<TaskData>>(
-              future: TaskModel().getTasks(),
-              builder: (context, snapshot){
-                if(snapshot.connectionState == ConnectionState.waiting){
-                  return CircularProgressIndicator();
-                }
-                if(snapshot.hasError){
-                  return Text("Tasks not found.\nError: ${snapshot.error}\nStackTrace: ${snapshot.stackTrace}");
-                }
-                final tasks = snapshot.data!;
+  Widget build(BuildContext context) {
+    super.build(context);
 
-                final Map<DateTime, List<TaskData>> groupedTasks = {};
-
-                for (final task in tasks) {
-                  final date = DateTime(task.taskStartTime.year, task.taskStartTime.month, task.taskStartTime.day);
-                  groupedTasks.putIfAbsent(date, () => []).add(task);
-                }
-
-                taskBlocks = _createTaskBlocks(groupedTasks, context);
-                taskBlocks.sort((a, b) => b.taskBlockDate.compareTo(a.taskBlockDate));
-
-                return ListView(
-                  children: taskBlocks,
-                );
+    return TaskContainer(
+      taskController: widget.taskController,
+      child: Padding(
+        padding: EdgeInsets.all(15),
+        child: FutureBuilder<List<TaskData>>(
+            future: TaskModel().getTasks(),
+            builder: (context, snapshot){
+              if(snapshot.connectionState == ConnectionState.waiting){
+                return CircularProgressIndicator();
               }
-          ),
-        )
-    ),
-  );
+              if(snapshot.hasError){
+                return Text("Tasks not found.\nError: ${snapshot.error}\nStackTrace: ${snapshot.stackTrace}");
+              }
+              final tasks = snapshot.data!;
 
-  List<TaskBlock> _createTaskBlocks(Map<DateTime, List<TaskData>> groupedTasks, BuildContext context) {
-    return [
-      for (final date in groupedTasks.keys.toList())
-        TaskBlock(tasks: groupedTasks[date]!, taskController:  widget.taskController),
-    ];
+              final Map<DateTime, List<TaskData>> groupedTasks = {};
+
+              for (final task in tasks) {
+                final date = DateTime(task.taskStartTime.year, task.taskStartTime.month, task.taskStartTime.day);
+                groupedTasks.putIfAbsent(date, () => []).add(task);
+              }
+
+              taskBlocks = _createTaskBlocks(groupedTasks, context);
+              taskBlocks.sort((a, b) => b.taskBlockDate.compareTo(a.taskBlockDate));
+
+              return ListView(
+                children: taskBlocks,
+              );
+            }
+        ),
+      ),
+    );
   }
 
   void onTaskDelete(int value) {
@@ -79,5 +74,15 @@ class _TaskPageState extends State<TaskPage> {
         taskBlocks.remove(block);
       }
     });
+  }
+
+  @override
+  bool get wantKeepAlive => true;
+
+  List<TaskBlock> _createTaskBlocks(Map<DateTime, List<TaskData>> groupedTasks, BuildContext context) {
+    return [
+      for (final date in groupedTasks.keys.toList())
+        TaskBlock(tasks: groupedTasks[date]!, taskController:  widget.taskController),
+    ];
   }
 }

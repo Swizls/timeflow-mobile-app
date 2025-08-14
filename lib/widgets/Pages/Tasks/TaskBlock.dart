@@ -19,7 +19,7 @@ class TaskBlock extends StatefulWidget {
   State<TaskBlock> createState() => _TaskBlockState();
 }
 
-class _TaskBlockState extends State<TaskBlock> {
+class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixin {
   final TextStyle style = TextStyle(fontSize: 24);
 
   double dayCountedHours = 0;
@@ -32,6 +32,8 @@ class _TaskBlockState extends State<TaskBlock> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+
     widget.taskController.onDeleteListeners.add(onTaskDelete);
     widget.taskController.onTaskAdd.add(onTaskAdd);
 
@@ -53,6 +55,9 @@ class _TaskBlockState extends State<TaskBlock> {
   void _deleteTask(int taskID) => widget.taskController.deleteTask(taskID);
 
   void _addTask() => widget.taskController.showTaskAddDialog(context, widget.taskBlockDate);
+
+  @override
+  bool get wantKeepAlive => true;
 
   //CALLBACKS
 
