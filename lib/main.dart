@@ -28,7 +28,7 @@ void main() async {
 
   var prefsService = SharedPreferencesService(await SharedPreferences.getInstance());
   var authService = AuthenticationService(prefsService);
-  var syncService = SynchronizationService(TaskModel());
+  var syncService = SynchronizationService(TaskModel(), prefsService);
   var configService = ConfigService();
 
   ServiceLocator.register(prefsService);

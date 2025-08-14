@@ -9,10 +9,11 @@ import '../DataModels/TaskDataModel.dart';
 import '../Globals.dart';
 import 'AuthenticationService.dart';
 
-class SynchronizationService extends IService{
-  SynchronizationService(this._taskModel);
+class SynchronizationService implements IService{
+  SynchronizationService(this._taskModel, this._sharedPreferencesService);
 
   final TaskModel _taskModel;
+  final SharedPreferencesService _sharedPreferencesService;
 
   Future<void> sync() async{
     List<TaskData> tasks = await _taskModel.getTasks();
@@ -26,7 +27,7 @@ class SynchronizationService extends IService{
           "description" : task.description,
           "taskStartedAt" : task.taskStartTime.toUtc().toIso8601String(),
           "taskEndedAt" : task.taskEndTime.toUtc().toIso8601String(),
-          "employeeID": ServiceLocator.get<SharedPreferencesService>().getValueByKey<String>(AuthenticationService.EMPLOYEE_ID_KEY),
+          "employeeID": _sharedPreferencesService.getValueByKey<String>(AuthenticationService.EMPLOYEE_ID_KEY),
       };
 
       if(await _doesTaskExistOnServer(data)) {

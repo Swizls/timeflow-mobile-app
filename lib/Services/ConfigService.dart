@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
-class ConfigService extends IService{
+class ConfigService implements IService{
   static const String configName = "settings.json";
 
   VoidCallback? onSalaryRateChanged;

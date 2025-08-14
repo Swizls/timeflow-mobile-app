@@ -1,7 +1,7 @@
 import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class SharedPreferencesService extends IService{
+class SharedPreferencesService implements IService{
   SharedPreferencesService(this.prefs);
 
   final SharedPreferences prefs;

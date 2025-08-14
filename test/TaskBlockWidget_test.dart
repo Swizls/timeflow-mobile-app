@@ -1,22 +1,25 @@
 import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
+import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/Services/SharedPreferencesService.dart';
+import 'package:fabro_timer/Services/SynchronizationService.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/TaskBlock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'mocks/MockTaskModel.dart';
 
 void main() {
-  testWidgets('Task block UI update test when all tasks', (WidgetTester tester) async {
-    final int startHour = 8;
-    final int endHour = 10;
+  testWidgets('Task block UI update test when task is deleted', (WidgetTester tester) async {
+    final TaskModel taskModel = MockTaskModel();
+    final SharedPreferencesService prefsService = SharedPreferencesService(await SharedPreferences.getInstance());
+    final TaskController taskController = TaskController(taskModel, SynchronizationService(taskModel, prefsService));
 
-    final task = TaskData(id: 1000, description: "description", taskStartTime: DateTime(2025, 1, 1, startHour), taskEndTime: DateTime(2025, 1, 1, endHour), isSynced: false);
-    final TaskController taskController = TaskController(MockTaskModel());
+    final task = TaskData(id: 1000, description: "description", taskStartTime: DateTime(2025, 1, 1, 8), taskEndTime: DateTime(2025, 1, 1, 10), isSynced: false);
 
     await taskController.addTask(task);
 
-    // Build our app and trigger a frame.
     await tester.pumpWidget(
       MaterialApp(
         home: StatefulBuilder(

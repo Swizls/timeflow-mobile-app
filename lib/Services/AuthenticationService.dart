@@ -4,7 +4,7 @@ import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/Services/SharedPreferencesService.dart';
 import 'package:http/http.dart' as http;
 
-class AuthenticationService extends IService{
+class AuthenticationService implements IService{
   AuthenticationService(this.prefsService){
     _isAuthenticated = prefsService.isKeyExists(EMPLOYEE_ID_KEY);
   }

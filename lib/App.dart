@@ -5,11 +5,11 @@ import 'package:fabro_timer/widgets/Pages/Statistics/StatisticPage.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/TaskPage.dart';
 import 'package:fabro_timer/widgets/Pages/Timer/TimerPage.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 
 import 'Controllers/TaskController.dart';
 import 'Services/AuthenticationService.dart';
 import 'Services/ConfigService.dart';
+import 'Services/SynchronizationService.dart';
 
 class App extends StatefulWidget {
   App({super.key, required this.configService});
@@ -160,7 +160,7 @@ class _AppState extends State<App> {
 
   //WIDGETS
   TabBarView _buildBody() {
-    TaskController controller = TaskController(TaskModel());
+    TaskController controller = TaskController(TaskModel(), ServiceLocator.get<SynchronizationService>());
 
     return TabBarView(children: [
       TimerPage(),

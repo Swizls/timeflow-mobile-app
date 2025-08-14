@@ -9,20 +9,21 @@ import '../widgets/Forms/TaskForm.dart';
 import '../widgets/Pages/Tasks/Task.dart';
 
 class TaskController{
+  TaskController(this._model, this._syncService);
+
   final TaskModel _model;
+  final SynchronizationService _syncService;
 
   List<VoidCallback> onTaskAdd = [];
   List<ValueChanged<int>> onDeleteListeners = [];
   List<ValueChanged<int>> onEditListeners = [];
   List<TaskWidget> taskWidgets = [];
 
-  TaskController(this._model);
-
   Future<void> addTask(TaskData data) async{
     if(await _model.saveTask(data) == false)
       return;
 
-    ServiceLocator.get<SynchronizationService>().sync();
+    _syncService.sync();
 
     for (var element in onTaskAdd) {
       element.call();
