@@ -25,6 +25,14 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
   double dayCountedHours = 0;
 
   @override
+  void initState() {
+    super.initState();
+
+    widget.taskController.onDeleteListeners.add(onTaskDelete);
+    widget.taskController.onTaskAdd.add(onTaskAdd);
+  }
+
+  @override
   void dispose() {
     super.dispose();
     widget.taskController.onDeleteListeners.remove(onTaskDelete);
@@ -33,9 +41,6 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
   @override
   Widget build(BuildContext context) {
     super.build(context);
-
-    widget.taskController.onDeleteListeners.add(onTaskDelete);
-    widget.taskController.onTaskAdd.add(onTaskAdd);
 
     dayCountedHours = TaskHelper.calculateDayHours(widget.tasks);
     return Padding(
@@ -62,7 +67,12 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
   //CALLBACKS
 
   void onTaskAdd() async {
-    widget.tasks.addAll(await widget.taskController.getTasksByDate(widget.taskBlockDate));
+    var tasks = await widget.taskController.getTasksByDate(widget.taskBlockDate);
+
+    var newTasks = tasks.where((task) => !widget.tasks.any((t) => t.id == task.id)).toList();
+
+    widget.tasks.addAll(newTasks);
+
     setState(() {
       dayCountedHours = TaskHelper.calculateDayHours(widget.tasks);
     });
