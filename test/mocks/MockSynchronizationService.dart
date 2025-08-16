@@ -4,5 +4,5 @@ class MockSynchronizationService extends SynchronizationService {
   MockSynchronizationService(super.taskModel, super.sharedPreferencesService);
 
   @override
-  Future<void> sync() async {}
+  Future<bool> sync({bool forceSync = false}) async => true;
 }

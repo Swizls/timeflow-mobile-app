@@ -163,7 +163,7 @@ class _AppState extends State<App> {
     TaskController controller = TaskController(TaskModel(), ServiceLocator.get<SynchronizationService>());
 
     return TabBarView(children: [
-      TimerPage(),
+      TimerPage(taskController: controller,),
       TaskPage(taskController: controller),
       StatisticPage(taskController: controller, configService: widget.configService)
     ]

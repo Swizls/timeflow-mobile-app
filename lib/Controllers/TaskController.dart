@@ -1,5 +1,4 @@
 import 'package:fabro_timer/Models/TaskModel.dart';
-import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/Services/SynchronizationService.dart';
 import 'package:fabro_timer/widgets/Forms/FormInteractionStrategies/AddTaskStrategy.dart';
 import 'package:flutter/material.dart';
@@ -50,8 +49,8 @@ class TaskController{
   void deleteTask(int id) {
     _model.deleteTask(id);
     taskWidgets.removeWhere((element) => element.task.id == id);
-    for (var calback in onDeleteListeners) {
-      calback.call(id);
+    for (var callback in onDeleteListeners) {
+      callback.call(id);
     }
   }
 
@@ -60,7 +59,8 @@ class TaskController{
 
     await _model.editTask(editedTask);
 
-    ServiceLocator.get<SynchronizationService>().sync();
+    if(await _syncService.sync() == false)
+      return;
 
     for (var callback in onEditListeners) {
       callback.call(editedTask.id!);

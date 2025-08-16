@@ -4,12 +4,13 @@ import 'package:fabro_timer/Models/TaskModel.dart';
 import 'package:flutter/material.dart';
 import '../../../Services/FileServices/SharedPreferencesService.dart';
 import '../../../Services/ServiceLocator.dart';
-import '../../../Services/SynchronizationService.dart';
 import 'TaskInput.dart';
 import 'TimerWidget.dart';
 
 class TimerPage extends StatelessWidget {
-  const TimerPage({super.key});
+  const TimerPage({super.key, required this.taskController});
+
+  final TaskController taskController;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +18,7 @@ class TimerPage extends StatelessWidget {
 
     var controller = TimerController(
         prefService: ServiceLocator.get<SharedPreferencesService>(),
-        taskController: TaskController(TaskModel(), ServiceLocator.get<SynchronizationService>()),
+        taskController: taskController,
         taskTextField: textEditingController
     );
     controller.initializeTimer();

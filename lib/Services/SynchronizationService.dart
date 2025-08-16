@@ -15,11 +15,12 @@ class SynchronizationService implements IService{
   final TaskModel _taskModel;
   final IFileService _fileService;
 
-  Future<void> sync() async{
+  Future<bool> sync({bool forceSync = false}) async{
     List<TaskData> tasks = await _taskModel.getTasks();
+    bool result = false;
 
     for(TaskData task in tasks){
-      if(task.isSynced)
+      if(task.isSynced && forceSync == false)
         continue;
 
       Map<String, String?> data = {
@@ -31,12 +32,15 @@ class SynchronizationService implements IService{
       };
 
       if(await _doesTaskExistOnServer(data)) {
-        await _editTaskOnServer(data);
+        result = await _editTaskOnServer(data);
       }
       else{
-        await _createTaskOnServer(data);
+        result = await _createTaskOnServer(data);
       }
+
     }
+
+    return result;
   }
 
   Future<bool> _editTaskOnServer(Map<String, String?> data) async{
