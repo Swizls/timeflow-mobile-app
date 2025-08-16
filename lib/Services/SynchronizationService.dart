@@ -59,13 +59,16 @@ class SynchronizationService implements IService{
 
   Future<void> _syncLocalDeletedTasksWithServer() async {
     List<dynamic> deletedTasksUuids = await _jsonFileService.read<List<dynamic>>(filename: TaskController.DELETED_TASKS_FILENAME, key: TaskController.DELETED_TASKS_KEY) ?? [];
+    List<dynamic> successfullyDeletedTasksUuids = [];
 
     for(var taskUuid in deletedTasksUuids){
       var response = await http.delete(Uri.parse("${Globals.ApiUrl}/tasks/$taskUuid"));
 
       if(response.statusCode == 200 || response.statusCode == 404)
-        deletedTasksUuids.remove(taskUuid);
+        successfullyDeletedTasksUuids.add(taskUuid);
     }
+
+    deletedTasksUuids.removeWhere((element) => successfullyDeletedTasksUuids.contains(element));
 
     await _jsonFileService.write<List<dynamic>>(deletedTasksUuids, filename: TaskController.DELETED_TASKS_FILENAME, key: TaskController.DELETED_TASKS_KEY);
 
