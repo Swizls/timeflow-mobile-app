@@ -8,13 +8,13 @@ import 'package:flutter/material.dart';
 
 import 'Controllers/TaskController.dart';
 import 'Services/AuthenticationService.dart';
-import 'Services/ConfigService.dart';
+import 'Services/FileServices/JsonFileService.dart';
 import 'Services/SynchronizationService.dart';
 
 class App extends StatefulWidget {
   App({super.key, required this.configService});
 
-  final ConfigService configService;
+  final JsonFileService configService;
 
   static const String title = 'FabroTimer';
   static const ColorScheme darkTheme = ColorScheme.dark(brightness: Brightness.dark);
@@ -39,7 +39,7 @@ class _AppState extends State<App> {
   }
 
   Future<void> updateState() async {
-    salary = await ConfigService.getSalaryRate();
+    salary = await widget.configService.read<double>('salary_rate');
   }
 
   @override
@@ -117,7 +117,7 @@ class _AppState extends State<App> {
 
                               value = value.replaceAll(",", ".");
 
-                              await widget.configService.setSalaryRate(double.parse(value));
+                              await widget.configService.write<double>('salary_rate', double.parse(value));
                             },
                           ),
                         ),

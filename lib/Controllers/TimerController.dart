@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
-import 'package:fabro_timer/Models/TaskModel.dart';
-import 'package:fabro_timer/Services/SharedPreferencesService.dart';
+import 'package:fabro_timer/Services/FileServices/SharedPreferencesService.dart';
 import 'package:flutter/cupertino.dart';
 
 typedef TimerUpdateCallback = void Function(int seconds, int minutes, int hours);
@@ -30,7 +29,7 @@ class TimerController {
   bool get isTimerStarted => countTimeStart != null;
 
   Future<void> initializeTimer() async{
-    countTimeStart = _getCountdownTimeFromPrefs();
+    countTimeStart = await _getCountdownTimeFromPrefs();
 
     if(countTimeStart != null) {
       resumeTimer();
@@ -93,13 +92,13 @@ class TimerController {
     if(countTimeStart == null)
       prefService.removeKey(START_TIME_KEY);
     else
-      prefService.setValueByKey<int>(START_TIME_KEY, countTimeStart.millisecondsSinceEpoch);
+      prefService.write<int>(START_TIME_KEY, countTimeStart.millisecondsSinceEpoch);
   }
 
-  DateTime? _getCountdownTimeFromPrefs() {
+  Future<DateTime?> _getCountdownTimeFromPrefs() async{
     if (prefService.isKeyExists(START_TIME_KEY)) {
-      var savedTime = prefService.getValueByKey<int>(START_TIME_KEY);
-      return DateTime.fromMillisecondsSinceEpoch(savedTime!);
+      var savedTime = await prefService.read<int>(START_TIME_KEY);
+      return DateTime.fromMillisecondsSinceEpoch(savedTime);
     }
     return null;
   }

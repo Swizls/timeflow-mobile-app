@@ -12,8 +12,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'App.dart';
 import 'Globals.dart';
-import 'Services/ConfigService.dart';
-import 'Services/SharedPreferencesService.dart';
+import 'Services/FileServices/JsonFileService.dart';
+import 'Services/FileServices/SharedPreferencesService.dart';
 
 void main() async {
   if(kIsWeb){
@@ -29,7 +29,7 @@ void main() async {
   var prefsService = SharedPreferencesService(await SharedPreferences.getInstance());
   var authService = AuthenticationService(prefsService);
   var syncService = SynchronizationService(TaskModel(), prefsService);
-  var configService = ConfigService();
+  var configService = JsonFileService();
 
   ServiceLocator.register(prefsService);
   ServiceLocator.register(syncService);

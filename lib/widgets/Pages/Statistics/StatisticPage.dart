@@ -1,6 +1,6 @@
 import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/Helpers/TaskHelper.dart';
-import 'package:fabro_timer/Services/ConfigService.dart';
+import 'package:fabro_timer/Services/FileServices/JsonFileService.dart';
 import 'package:fabro_timer/widgets/Pages/Statistics/StatisticElement.dart';
 import 'package:flutter/material.dart';
 
@@ -12,7 +12,7 @@ enum TimePeriod{
 
 class StatisticPage extends StatefulWidget{
   final TaskController taskController;
-  final ConfigService configService;
+  final JsonFileService configService;
 
   const StatisticPage({super.key, required this.taskController, required this.configService});
 

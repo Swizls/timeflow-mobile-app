@@ -2,18 +2,18 @@ import 'dart:convert';
 
 import 'package:fabro_timer/Models/TaskModel.dart';
 import 'package:fabro_timer/Services/ServiceLocator.dart';
-import 'package:fabro_timer/Services/SharedPreferencesService.dart';
 import 'package:http/http.dart' as http;
 
 import '../DataModels/TaskDataModel.dart';
 import '../Globals.dart';
 import 'AuthenticationService.dart';
+import 'FileServices/IFileService.dart';
 
 class SynchronizationService implements IService{
-  SynchronizationService(this._taskModel, this._sharedPreferencesService);
+  SynchronizationService(this._taskModel, this._fileService);
 
   final TaskModel _taskModel;
-  final SharedPreferencesService _sharedPreferencesService;
+  final IFileService _fileService;
 
   Future<void> sync() async{
     List<TaskData> tasks = await _taskModel.getTasks();
@@ -27,7 +27,7 @@ class SynchronizationService implements IService{
           "description" : task.description,
           "taskStartedAt" : task.taskStartTime.toUtc().toIso8601String(),
           "taskEndedAt" : task.taskEndTime.toUtc().toIso8601String(),
-          "employeeID": _sharedPreferencesService.getValueByKey<String>(AuthenticationService.EMPLOYEE_ID_KEY),
+          "employeeID": await _fileService.read<String>(AuthenticationService.EMPLOYEE_ID_KEY),
       };
 
       if(await _doesTaskExistOnServer(data)) {
