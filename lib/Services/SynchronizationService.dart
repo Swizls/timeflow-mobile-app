@@ -38,6 +38,10 @@ class SynchronizationService implements IService{
         result = await _createTaskOnServer(data);
       }
 
+      if(result){
+        task.isSynced = true;
+        _taskModel.editTask(task);
+      }
     }
 
     return result;
@@ -52,7 +56,7 @@ class SynchronizationService implements IService{
         body: body);
 
     if(response.statusCode != 204){
-      print(response);
+      printResponse(response);
       return false;
     }
     return true;
@@ -66,7 +70,7 @@ class SynchronizationService implements IService{
         body: body);
 
     if(response.statusCode != 200){
-      print(response);
+      printResponse(response);
       return false;
     }
     return true;
