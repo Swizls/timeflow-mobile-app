@@ -30,15 +30,16 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
   void initState() {
     super.initState();
 
-    widget.taskController.onDeleteListeners.add(onTaskDelete);
-    widget.taskController.onTaskAdd.add(onTaskAdd);
+    widget.taskController.onDeleteListeners.add(_onTaskDelete);
+    widget.taskController.onTaskAdd.add(_onTaskAdd);
+    widget.taskController.onEditListeners.add(_onTaskEdit);
   }
 
   @override
   void dispose() {
     super.dispose();
-    widget.taskController.onDeleteListeners.remove(onTaskDelete);
-    widget.taskController.onTaskAdd.remove(onTaskAdd);
+    widget.taskController.onDeleteListeners.remove(_onTaskDelete);
+    widget.taskController.onTaskAdd.remove(_onTaskAdd);
   }
 
   @override
@@ -69,7 +70,7 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
 
   //CALLBACKS
 
-  void onTaskAdd() async {
+  void _onTaskAdd() async {
     var tasks = await widget.taskController.getTasksByDate(widget.taskBlockDate);
 
     var newTasks = tasks.where((task) => !widget.tasks.any((t) => t.id == task.id)).toList();
@@ -81,7 +82,7 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
     });
   }
 
-  void onTaskDelete(int value) {
+  void _onTaskDelete(int value) {
     if (!widget.tasks.any((task) => task.id == value))
       return;
 
@@ -160,5 +161,11 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
     }
 
     return SingleChildScrollView(child: Column(children: widgets));
+  }
+
+  void _onTaskEdit(int value) {
+    setState(() {
+
+    });
   }
 }
