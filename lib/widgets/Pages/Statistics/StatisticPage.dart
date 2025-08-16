@@ -1,6 +1,7 @@
 import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/Helpers/TaskHelper.dart';
 import 'package:fabro_timer/Services/FileServices/JsonFileService.dart';
+import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/widgets/Pages/Statistics/StatisticElement.dart';
 import 'package:flutter/material.dart';
 
@@ -108,7 +109,7 @@ class _StatisticPageState extends State<StatisticPage> {
             final double hours = TaskHelper.calculateMultipleDays(tasks);
 
             return FutureBuilder(
-                future: TaskHelper.calculateSalary(hours),
+                future: ServiceLocator.get<JsonFileService>().read<double>('salary_rate'),
                 builder: (context, snapshot){
                   if(snapshot.connectionState == ConnectionState.waiting){
                     return Center(

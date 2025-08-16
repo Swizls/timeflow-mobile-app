@@ -31,11 +31,12 @@ void main() async {
   var syncService = SynchronizationService(TaskModel(), prefsService);
   var configService = JsonFileService();
 
+  await configService.init();
+
   ServiceLocator.register(prefsService);
   ServiceLocator.register(syncService);
   ServiceLocator.register(authService);
-
-  await configService.init();
+  ServiceLocator.register(configService);
 
   if(authService.isAuthenticated)
     await syncService.sync();

@@ -2,6 +2,8 @@ import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 import 'package:fabro_timer/Helpers/TaskHelper.dart';
 import 'package:fabro_timer/Helpers/TimeHelper.dart';
+import 'package:fabro_timer/Services/FileServices/JsonFileService.dart';
+import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/Task.dart';
 import 'package:flutter/material.dart';
 
@@ -117,7 +119,7 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
                   Text("${dayCountedHours.toStringAsFixed(1)}hr"),
                   SizedBox(width: 10),
                   FutureBuilder(
-                    future: TaskHelper.calculateSalary(TaskHelper.calculateDayHours(widget.tasks)),
+                    future: ServiceLocator.get<JsonFileService>().read<double>('salary_rate'),
                     builder: (context, snapshot){
                       if(snapshot.connectionState == ConnectionState.waiting){
                         return SizedBox(
@@ -130,9 +132,11 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
                         return Text("Salary not found");
                       }
 
-                      var data = snapshot.data!;
+                      var salaryRate = snapshot.data!;
+                      var hours = TaskHelper.calculateDayHours(widget.tasks);
+                      var salaryPerDay = hours * salaryRate;
 
-                      return Text("(${data.toStringAsFixed(2)} \u{20AC})");
+                      return Text("(${salaryPerDay.toStringAsFixed(2)} \u{20AC})");
                     }
                   ),
                 ],

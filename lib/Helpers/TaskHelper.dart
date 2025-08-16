@@ -43,6 +43,4 @@ abstract class TaskHelper{
 
     return totalHours;
   }
-
-  static Future<double> calculateSalary(double hours) async => hours * await ServiceLocator.get<JsonFileService>().read<double>('salary_rate');
 }
