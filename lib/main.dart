@@ -28,18 +28,18 @@ void main() async {
 
   var prefsService = SharedPreferencesService(await SharedPreferences.getInstance());
   var authService = AuthenticationService(prefsService);
-  var syncService = SynchronizationService(TaskModel(), prefsService);
-  var configService = JsonFileService();
+  var jsonFileService = JsonFileService();
+  var syncService = SynchronizationService(TaskModel(), prefsService, jsonFileService);
 
   ServiceLocator.register(prefsService);
   ServiceLocator.register(syncService);
   ServiceLocator.register(authService);
-  ServiceLocator.register(configService);
+  ServiceLocator.register(jsonFileService);
 
   if(authService.isAuthenticated)
     await syncService.sync();
 
-  var salaryValue = await configService.read<double>(filename: 'settings.json', key: 'salary_rate') ?? 0;
+  var salaryValue = await jsonFileService.read<double>(filename: 'settings.json', key: 'salary_rate') ?? 0;
 
-  runApp(App(configService: configService, salaryRate: salaryValue,));
+  runApp(App(configService: jsonFileService, salaryRate: salaryValue,));
 }

@@ -25,13 +25,13 @@ class SharedPreferencesService implements IFileService{
   @override
   Future<bool> write<T>(T value, {String? filename, String? key}) {
     if(key == null)
-      return Future<bool>.value(false);
+      return Future.value(false);
 
     if(value is String)
       return prefs.setString(key, value);
     else if(value is int)
       return prefs.setInt(key, value);
 
-    return Future<bool>.value(false);
+    return Future.value(false);
   }
 }

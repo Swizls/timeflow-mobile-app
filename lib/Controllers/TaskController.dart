@@ -14,8 +14,8 @@ import '../widgets/Pages/Tasks/Task.dart';
 class TaskController{
   TaskController(this._model, this._syncService, this._fileService);
 
-  static const String _DELETED_TASKS_FILENAME = 'deletedTasksIds';
-  static const String _DELETED_TASKS_KEY = 'deleted_task_ids';
+  static const String DELETED_TASKS_FILENAME = 'deletedTasksIds';
+  static const String DELETED_TASKS_KEY = 'deleted_task_ids';
 
   final TaskModel _model;
   final SynchronizationService _syncService;
@@ -58,11 +58,13 @@ class TaskController{
     TaskData task = await _model.getTask(id);
     String taskUuid = task.uuid ?? "";
 
-    var deletedTaskIds = await _fileService.read<List<dynamic>>(filename: _DELETED_TASKS_FILENAME, key: _DELETED_TASKS_KEY) ?? [];
+    var deletedTaskIds = await _fileService.read<List<dynamic>>(filename: DELETED_TASKS_FILENAME, key: DELETED_TASKS_KEY) ?? [];
     deletedTaskIds.add(taskUuid);
-    await _fileService.write<List<dynamic>>(deletedTaskIds, filename: _DELETED_TASKS_FILENAME, key: _DELETED_TASKS_KEY);
+    await _fileService.write<List<dynamic>>(deletedTaskIds, filename: DELETED_TASKS_FILENAME, key: DELETED_TASKS_KEY);
 
     await _model.deleteTask(id);
+
+    await _syncService.sync();
 
     taskWidgets.removeWhere((element) => element.task.id == id);
     for (var callback in onDeleteListeners) {

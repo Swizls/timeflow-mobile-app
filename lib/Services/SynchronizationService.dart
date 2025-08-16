@@ -1,24 +1,35 @@
 import 'dart:convert';
 
+import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/Services/FileServices/IFileService.dart';
+import 'package:fabro_timer/Services/FileServices/SharedPreferencesService.dart';
 import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:http/http.dart' as http;
 
 import '../DataModels/TaskDataModel.dart';
 import '../Globals.dart';
 import 'AuthenticationService.dart';
-import 'FileServices/IFileService.dart';
 
 class SynchronizationService implements IService{
-  SynchronizationService(this._taskModel, this._fileService);
+  SynchronizationService(this._taskModel, this._prefsService, this._jsonFileService);
 
   final TaskModel _taskModel;
-  final IFileService _fileService;
+  final SharedPreferencesService _prefsService;
+  final IFileService _jsonFileService;
 
   Future<bool> sync({bool forceSync = false}) async{
     List<TaskData> tasks = await _taskModel.getTasks();
     bool result = false;
 
+    result = await _syncTaskDataWithServer(tasks, forceSync, result);
+
+    await _syncLocalDeletedTasksWithServer();
+
+    return result;
+  }
+
+  Future<bool> _syncTaskDataWithServer(List<TaskData> tasks, bool forceSync, bool result) async {
     for(TaskData task in tasks){
       if(task.isSynced && forceSync == false)
         continue;
@@ -28,7 +39,7 @@ class SynchronizationService implements IService{
           "description" : task.description,
           "taskStartedAt" : task.taskStartTime.toUtc().toIso8601String(),
           "taskEndedAt" : task.taskEndTime.toUtc().toIso8601String(),
-          "employeeID": await _fileService.read<String>(key: AuthenticationService.EMPLOYEE_ID_KEY),
+          "employeeID": await _prefsService.read<String>(key: AuthenticationService.EMPLOYEE_ID_KEY),
       };
 
       if(await _doesTaskExistOnServer(data)) {
@@ -43,8 +54,21 @@ class SynchronizationService implements IService{
         _taskModel.editTask(task);
       }
     }
-
     return result;
+  }
+
+  Future<void> _syncLocalDeletedTasksWithServer() async {
+    List<dynamic> deletedTasksUuids = await _jsonFileService.read<List<dynamic>>(filename: TaskController.DELETED_TASKS_FILENAME, key: TaskController.DELETED_TASKS_KEY) ?? [];
+
+    for(var taskUuid in deletedTasksUuids){
+      var response = await http.delete(Uri.parse("${Globals.ApiUrl}/tasks/$taskUuid"));
+
+      if(response.statusCode == 200 || response.statusCode == 404)
+        deletedTasksUuids.remove(taskUuid);
+    }
+
+    await _jsonFileService.write<List<dynamic>>(deletedTasksUuids, filename: TaskController.DELETED_TASKS_FILENAME, key: TaskController.DELETED_TASKS_KEY);
+
   }
 
   Future<bool> _editTaskOnServer(Map<String, String?> data) async{
@@ -76,6 +100,7 @@ class SynchronizationService implements IService{
     return true;
   }
 
+
   Future<bool> _doesTaskExistOnServer(Map<String, String?> data) async{
     var response = await http.get(Uri.parse("${Globals.ApiUrl}/tasks/${data['id']}"));
 
@@ -88,4 +113,5 @@ class SynchronizationService implements IService{
     print(Uri.parse("${Globals.ApiUrl}/tasks"));
     print(Globals.ApiUrl);
   }
+
 }
