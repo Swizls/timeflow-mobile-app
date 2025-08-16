@@ -12,9 +12,11 @@ import 'Services/FileServices/JsonFileService.dart';
 import 'Services/SynchronizationService.dart';
 
 class App extends StatefulWidget {
-  App({super.key, required this.configService});
+  App({super.key, required this.configService, required this.salaryRate});
 
   final JsonFileService configService;
+
+  double salaryRate = 0;
 
   static const String title = 'FabroTimer';
   static const ColorScheme darkTheme = ColorScheme.dark(brightness: Brightness.dark);
@@ -28,18 +30,16 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   late AuthenticationPage authenticationPage;
 
-  late double salary;
-
   @override
-  void initState() {
+  void initState(){
     super.initState();
     authenticationPage = AuthenticationPage();
     widget.configService.onSalaryRateChanged = updateState;
-    salary = widget.configService.salaryRate;
   }
 
   Future<void> updateState() async {
-    salary = await widget.configService.read<double>('salary_rate');
+    final value = await widget.configService.read<double>(filename: 'settings.json', key: 'salary_rate');
+    widget.salaryRate = value ?? 0;
   }
 
   @override
@@ -109,7 +109,7 @@ class _AppState extends State<App> {
                                 borderSide: BorderSide(strokeAlign: 100)
                               ),
                             ),
-                            controller: TextEditingController(text: salary.toString()),
+                            controller: TextEditingController(text: widget.salaryRate.toString()),
                             textAlign: TextAlign.center,
                             onChanged: (value) async{
                               if(value.isEmpty)
@@ -117,7 +117,7 @@ class _AppState extends State<App> {
 
                               value = value.replaceAll(",", ".");
 
-                              await widget.configService.write<double>('salary_rate', double.parse(value));
+                              await widget.configService.write<double>(double.parse(value), filename: 'settings.json',key: 'salary_rate');
                             },
                           ),
                         ),
@@ -160,7 +160,7 @@ class _AppState extends State<App> {
 
   //WIDGETS
   TabBarView _buildBody() {
-    TaskController controller = TaskController(TaskModel(), ServiceLocator.get<SynchronizationService>());
+    TaskController controller = TaskController(TaskModel(), ServiceLocator.get<SynchronizationService>(), widget.configService);
 
     return TabBarView(children: [
       TimerPage(taskController: controller,),

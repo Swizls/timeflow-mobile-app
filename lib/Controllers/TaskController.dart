@@ -1,17 +1,25 @@
+import 'dart:convert';
+
 import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/Services/FileServices/IFileService.dart';
 import 'package:fabro_timer/Services/SynchronizationService.dart';
 import 'package:fabro_timer/widgets/Forms/FormInteractionStrategies/AddTaskStrategy.dart';
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 import '../DataModels/TaskDataModel.dart';
 import '../widgets/Forms/FormInteractionStrategies/EditTaskStrategy.dart';
 import '../widgets/Forms/TaskForm.dart';
 import '../widgets/Pages/Tasks/Task.dart';
 
 class TaskController{
-  TaskController(this._model, this._syncService);
+  TaskController(this._model, this._syncService, this._fileService);
+
+  static const String _DELETED_TASKS_FILENAME = 'deletedTasksIds';
+  static const String _DELETED_TASKS_KEY = 'deleted_task_ids';
 
   final TaskModel _model;
   final SynchronizationService _syncService;
+  final IFileService _fileService;
 
   List<VoidCallback> onTaskAdd = [];
   List<ValueChanged<int>> onDeleteListeners = [];
@@ -46,8 +54,16 @@ class TaskController{
         && element.taskStartTime.year == date.year).toList();
   }
 
-  void deleteTask(int id) {
-    _model.deleteTask(id);
+  Future<void> deleteTask(int id) async {
+    TaskData task = await _model.getTask(id);
+    String taskUuid = task.uuid ?? "";
+
+    var deletedTaskIds = await _fileService.read<List<dynamic>>(filename: _DELETED_TASKS_FILENAME, key: _DELETED_TASKS_KEY) ?? [];
+    deletedTaskIds.add(taskUuid);
+    await _fileService.write<List<dynamic>>(deletedTaskIds, filename: _DELETED_TASKS_FILENAME, key: _DELETED_TASKS_KEY);
+
+    await _model.deleteTask(id);
+
     taskWidgets.removeWhere((element) => element.task.id == id);
     for (var callback in onDeleteListeners) {
       callback.call(id);

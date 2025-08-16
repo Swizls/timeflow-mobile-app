@@ -13,11 +13,14 @@ class JsonFileService implements IFileService{
     final directory = await getApplicationDocumentsDirectory();
     final file = File('${directory.path}/$filename');
 
-    if(!await file.exists()){
+    if(!await file.exists())
       return null;
-    }
 
     final String content = await file.readAsString();
+
+    if(content.isEmpty)
+      return null;
+
     final json = jsonDecode(content);
     return json[key] as T;
   }
@@ -28,6 +31,12 @@ class JsonFileService implements IFileService{
       throw Exception("Writing files on web is not accessible");
     }
 
+    if(filename == null)
+      return false;
+
+    if(key == null)
+      return false;
+
     final directory = await getApplicationDocumentsDirectory();
     var file = File('${directory.path}/$filename');
 
@@ -35,11 +44,18 @@ class JsonFileService implements IFileService{
       file = await file.create();
 
     final content = await file.readAsString();
-    final jsonMap = jsonDecode(content);
-    jsonMap[key] = data;
 
+    Map<String, dynamic> jsonMap = {};
+
+    if(content.isNotEmpty){
+      jsonMap = jsonDecode(content);
+    }
+
+    jsonMap[key] = data;
     await file.writeAsString(jsonEncode(jsonMap));
+
     onSalaryRateChanged?.call();
+
     return true;
   }
 }

@@ -39,5 +39,7 @@ void main() async {
   if(authService.isAuthenticated)
     await syncService.sync();
 
-  runApp(App(configService: configService,));
+  var salaryValue = await configService.read<double>(filename: 'settings.json', key: 'salary_rate') ?? 0;
+
+  runApp(App(configService: configService, salaryRate: salaryValue,));
 }
