@@ -28,7 +28,7 @@ class SynchronizationService implements IService{
           "description" : task.description,
           "taskStartedAt" : task.taskStartTime.toUtc().toIso8601String(),
           "taskEndedAt" : task.taskEndTime.toUtc().toIso8601String(),
-          "employeeID": await _fileService.read<String>(AuthenticationService.EMPLOYEE_ID_KEY),
+          "employeeID": await _fileService.read<String>(key: AuthenticationService.EMPLOYEE_ID_KEY),
       };
 
       if(await _doesTaskExistOnServer(data)) {

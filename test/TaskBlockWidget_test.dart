@@ -13,7 +13,7 @@ import 'mocks/MockTaskModel.dart';
 void main() {
   testWidgets('Task block UI update test when task is deleted', (WidgetTester tester) async {
     final TaskModel taskModel = MockTaskModel();
-    final TaskController taskController = TaskController(taskModel, MockSynchronizationService(taskModel, MockFileService()));
+    final TaskController taskController = TaskController(taskModel, MockSynchronizationService(taskModel, MockFileService()), MockFileService());
 
     final task = TaskData(id: 1000, description: "test", taskStartTime: DateTime(2025, 1, 1, 8), taskEndTime: DateTime(2025, 1, 1, 10), isSynced: false);
 

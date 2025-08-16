@@ -109,7 +109,7 @@ class _StatisticPageState extends State<StatisticPage> {
             final double hours = TaskHelper.calculateMultipleDays(tasks);
 
             return FutureBuilder(
-                future: ServiceLocator.get<JsonFileService>().read<double>('salary_rate'),
+                future: ServiceLocator.get<JsonFileService>().read<double>(filename: 'settings.json',key: 'salary_rate'),
                 builder: (context, snapshot){
                   if(snapshot.connectionState == ConnectionState.waiting){
                     return Center(

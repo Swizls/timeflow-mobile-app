@@ -33,7 +33,7 @@ class AuthenticationService implements IService{
     if(response.statusCode == 200){
       _isAuthenticated = true;
       String employeeID = jsonDecode(response.body)['id'];
-      prefsService.write<String>(EMPLOYEE_ID_KEY, employeeID);
+      prefsService.write<String>(employeeID, key: EMPLOYEE_ID_KEY);
     }
 
     return isAuthenticated;

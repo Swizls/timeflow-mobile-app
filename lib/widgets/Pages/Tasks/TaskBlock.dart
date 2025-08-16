@@ -120,7 +120,7 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
                   Text("${dayCountedHours.toStringAsFixed(1)}hr"),
                   SizedBox(width: 10),
                   FutureBuilder(
-                    future: ServiceLocator.get<JsonFileService>().read<double>('salary_rate'),
+                    future: ServiceLocator.get<JsonFileService>().read<double>(filename: 'settings.json', key: 'salary_rate'),
                     builder: (context, snapshot){
                       if(snapshot.connectionState == ConnectionState.waiting){
                         return SizedBox(

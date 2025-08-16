@@ -92,13 +92,14 @@ class TimerController {
     if(countTimeStart == null)
       prefService.removeKey(START_TIME_KEY);
     else
-      prefService.write<int>(START_TIME_KEY, countTimeStart.millisecondsSinceEpoch);
+      prefService.write<int>(countTimeStart.millisecondsSinceEpoch, key: START_TIME_KEY);
   }
 
   Future<DateTime?> _getCountdownTimeFromPrefs() async{
     if (prefService.isKeyExists(START_TIME_KEY)) {
-      var savedTime = await prefService.read<int>(START_TIME_KEY);
-      return DateTime.fromMillisecondsSinceEpoch(savedTime);
+      var savedTime = await prefService.read<int>(key: START_TIME_KEY);
+
+      return savedTime == null ? null : DateTime.fromMillisecondsSinceEpoch(savedTime);
     }
     return null;
   }

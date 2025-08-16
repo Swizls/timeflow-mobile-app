@@ -31,8 +31,6 @@ void main() async {
   var syncService = SynchronizationService(TaskModel(), prefsService);
   var configService = JsonFileService();
 
-  await configService.init();
-
   ServiceLocator.register(prefsService);
   ServiceLocator.register(syncService);
   ServiceLocator.register(authService);
