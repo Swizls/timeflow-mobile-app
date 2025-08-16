@@ -1,4 +1,6 @@
+import 'package:fabro_timer/Controllers/TimerController.dart';
 import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/Services/FileServices/SharedPreferencesService.dart';
 import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/widgets/Pages/Authentication/AuthtenticationPage.dart';
 import 'package:fabro_timer/widgets/Pages/Statistics/StatisticPage.dart';
@@ -44,27 +46,39 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
+    FutureBuilder homeFutureBuilder = FutureBuilder(
+        future: _buildMainHome(),
+        builder: (context, snapshot){
+          if(snapshot.hasData){
+            return snapshot.data as DefaultTabController;
+          }
+          else{
+            return Container();
+          }
+        }
+    );
+
     return MaterialApp(
       initialRoute: '/',
       routes: {
-        "/home": (context) => _buildMainHome(),
+        "/home": (context) => homeFutureBuilder,
         "/auth": (context) => authenticationPage,
       },
       color: Colors.black12,
       theme: ThemeData(colorScheme: App.selectedTheme),
-      home: ServiceLocator.get<AuthenticationService>().isAuthenticated ? _buildMainHome() : authenticationPage,
+      home: ServiceLocator.get<AuthenticationService>().isAuthenticated ? homeFutureBuilder : authenticationPage,
       debugShowCheckedModeBanner: false,
     );
   }
 
-  DefaultTabController _buildMainHome() {
+  Future<DefaultTabController> _buildMainHome() async {
     return DefaultTabController(
     length: 3,
     child: Scaffold(
       resizeToAvoidBottomInset: true,
       drawer: _buildDrawer(),
       appBar: _buildAppBar(),
-      body: _buildBody(),
+      body: await _buildBody(),
       bottomNavigationBar: _buildTapBar(),
     ),
   );
@@ -159,13 +173,18 @@ class _AppState extends State<App> {
   }
 
   //WIDGETS
-  TabBarView _buildBody() {
-    TaskController controller = TaskController(TaskModel(), ServiceLocator.get<SynchronizationService>(), widget.configService);
+  Future<TabBarView> _buildBody() async {
+    TextEditingController taskTextField = TextEditingController();
+
+    TaskController taskController = TaskController(TaskModel(), ServiceLocator.get<SynchronizationService>(), widget.configService);
+    TimerController timerController = TimerController(prefService: ServiceLocator.get<SharedPreferencesService>(), taskController: taskController, taskTextField: taskTextField);
+
+    await timerController.initializeTimer();
 
     return TabBarView(children: [
-      TimerPage(taskController: controller,),
-      TaskPage(taskController: controller),
-      StatisticPage(taskController: controller, configService: widget.configService)
+      TimerPage(timerController: timerController),
+      TaskPage(taskController: taskController),
+      StatisticPage(taskController: taskController, configService: widget.configService)
     ]
     );
   }

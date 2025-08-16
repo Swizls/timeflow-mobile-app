@@ -22,29 +22,31 @@ class _TaskInputState extends State<TaskInput> {
   bool get isTextFieldEmpty => widget.textEditingController.text.isEmpty;
 
   final Icon playIcon = Icon(Icons.play_arrow);
-  final Icon pauseIcon = Icon(Icons.pause);
+  final Icon stopIcon = Icon(Icons.stop);
 
   late Icon _buttonIcon = playIcon;
 
   @override
   void initState(){
     super.initState();
-    _buttonIcon = playIcon;
+    if(widget.timerController.isTimerStarted)
+      _buttonIcon = stopIcon;
+    else
+      _buttonIcon = playIcon;
   }
 
   void onButtonPress(){
     if(widget.timerController.isTimerStarted) {
-      _buttonIcon = Icon(Icons.play_arrow);
+      _buttonIcon = playIcon;
     }
     else {
-      _buttonIcon = Icon(Icons.stop);
+      _buttonIcon = stopIcon;
     }
 
     widget.onPressCallback.call();
 
     setState(() {});
   }
-
 
   @override
   Widget build(BuildContext context) {

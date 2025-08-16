@@ -7,8 +7,7 @@ import 'package:flutter/cupertino.dart';
 typedef TimerUpdateCallback = void Function(int seconds, int minutes, int hours);
 
 class TimerController {
-  TimerController({required this.prefService, required TaskController taskController, required this.taskTextField}) : _taskController = taskController,
-        countTimeStart = DateTime.now();
+  TimerController({required this.prefService, required TaskController taskController, required this.taskTextField}) : _taskController = taskController;
 
   static const String START_TIME_KEY = "countTimeStart";
 
