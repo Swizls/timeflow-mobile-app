@@ -22,7 +22,7 @@ class TaskController{
     if(await _model.saveTask(data) == false)
       return;
 
-    _syncService.sync();
+    await _syncService.sync();
 
     for (var element in onTaskAdd) {
       element.call();

@@ -36,6 +36,7 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
   void dispose() {
     super.dispose();
     widget.taskController.onDeleteListeners.remove(onTaskDelete);
+    widget.taskController.onTaskAdd.remove(onTaskAdd);
   }
 
   @override
