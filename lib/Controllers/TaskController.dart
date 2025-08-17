@@ -30,11 +30,11 @@ class TaskController{
     if(await _model.saveTask(data) == false)
       return;
 
-    await _syncService.sync();
-
     for (var element in onTaskAdd) {
       element.call();
     }
+
+    await _syncService.sync();
   }
 
   Future<TaskData> getTask(int id) async {
@@ -80,12 +80,11 @@ class TaskController{
 
     await _model.editTask(editedTask);
 
-    if(await _syncService.sync() == false)
-      return;
-
     for (var callback in onEditListeners) {
       callback.call(editedTask.id!);
     }
+
+    await _syncService.sync();
   }
 
   void showTaskEditDialog(BuildContext context, TaskData task){
