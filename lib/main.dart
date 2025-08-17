@@ -26,6 +26,17 @@ void main() async {
   await dotenv.load();
   Globals.ApiUrl = kReleaseMode ? dotenv.env['API_URL'] : dotenv.env['DEVELOPMENT_API_URL'];
 
+  await _createAndRegisterServices();
+
+  var salaryValue = await ServiceLocator.get<JsonFileService>().read<double>(filename: 'settings.json', key: 'salary_rate') ?? 0;
+
+  runApp(App(configService: ServiceLocator.get<JsonFileService>(), salaryRate: salaryValue,));
+
+  if(ServiceLocator.get<AuthenticationService>().isAuthenticated)
+    await ServiceLocator.get<SynchronizationService>().sync();
+}
+
+Future<void> _createAndRegisterServices() async{
   var prefsService = SharedPreferencesService(await SharedPreferences.getInstance());
   var authService = AuthenticationService(prefsService);
   var jsonFileService = JsonFileService();
@@ -35,11 +46,4 @@ void main() async {
   ServiceLocator.register(syncService);
   ServiceLocator.register(authService);
   ServiceLocator.register(jsonFileService);
-
-  var salaryValue = await jsonFileService.read<double>(filename: 'settings.json', key: 'salary_rate') ?? 0;
-
-  runApp(App(configService: jsonFileService, salaryRate: salaryValue,));
-
-  if(authService.isAuthenticated)
-    await syncService.sync();
 }
