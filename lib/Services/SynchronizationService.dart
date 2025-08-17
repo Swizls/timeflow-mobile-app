@@ -75,10 +75,14 @@ class SynchronizationService implements IService{
   }
 
   Future<bool> _editTaskOnServer(Map<String, String?> data) async{
+    String? uuid = data['id'];
+
     data.remove('employeeID');
+    data.remove('id');
+
     var body = jsonEncode(data);
 
-    var response = await http.put(Uri.parse("${Globals.ApiUrl}/tasks/${data['id']}"),
+    var response = await http.put(Uri.parse("${Globals.ApiUrl}/tasks/$uuid"),
         headers: {'Content-Type': 'application/json'},
         body: body);
 
