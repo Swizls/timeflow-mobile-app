@@ -1,6 +1,7 @@
 import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/Helpers/TaskHelper.dart';
 import 'package:fabro_timer/Services/FileServices/JsonFileService.dart';
+import 'package:fabro_timer/Services/SalaryService.dart';
 import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/widgets/Pages/Statistics/StatisticElement.dart';
 import 'package:flutter/material.dart';
@@ -13,9 +14,9 @@ enum TimePeriod{
 
 class StatisticPage extends StatefulWidget{
   final TaskController taskController;
-  final JsonFileService configService;
+  final SalaryService salaryService;
 
-  const StatisticPage({super.key, required this.taskController, required this.configService});
+  const StatisticPage({super.key, required this.taskController, required this.salaryService});
 
   @override
   State<StatisticPage> createState() => _StatisticPageState();
@@ -54,7 +55,13 @@ class _StatisticPageState extends State<StatisticPage> {
   void initState(){
     super.initState();
 
-    widget.configService.onSalaryRateChanged = onSalaryRateChanged;
+    widget.salaryService.salaryNotifier.addListener(onSalaryRateChanged);
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    widget.salaryService.salaryNotifier.removeListener(onSalaryRateChanged);
   }
 
   @override
@@ -107,34 +114,15 @@ class _StatisticPageState extends State<StatisticPage> {
 
             final tasks = snapshot.data!;
             final double hours = TaskHelper.calculateMultipleDays(tasks);
+            final double salary = hours * widget.salaryService.salaryNotifier.value;
 
-            return FutureBuilder(
-                future: ServiceLocator.get<JsonFileService>().read<double>(filename: 'settings.json',key: 'salary_rate'),
-                builder: (context, snapshot){
-                  if(snapshot.connectionState == ConnectionState.waiting){
-                    return Center(
-                      child: SizedBox(
-                          width: 200,
-                          height: 200,
-                          child: CircularProgressIndicator()
-                      ),
-                    );
-                  }
-                  if(snapshot.hasError){
-                    return Text("Salary not found");
-                  }
-
-                  final double salary = snapshot.data!;
-
-                  return Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      StatisticElement(timePeriod: selectedTimePeriod, tasks: tasks, icon: Icons.access_time_filled, text: "${hours.toStringAsFixed(1)}/$workHoursInPeriodText",),
-                      SizedBox(height: 50,),
-                      StatisticElement(timePeriod: selectedTimePeriod, tasks: tasks, icon: Icons.euro, text: "${salary.toStringAsFixed(2)}",),
-                    ],
-                  );
-                }
+            return Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                StatisticElement(timePeriod: selectedTimePeriod, tasks: tasks, icon: Icons.access_time_filled, text: "${hours.toStringAsFixed(1)}/$workHoursInPeriodText",),
+                SizedBox(height: 50,),
+                StatisticElement(timePeriod: selectedTimePeriod, tasks: tasks, icon: Icons.euro, text: salary.toStringAsFixed(2),),
+              ],
             );
           }
         ),

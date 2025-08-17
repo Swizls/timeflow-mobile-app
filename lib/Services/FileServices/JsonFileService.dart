@@ -6,8 +6,6 @@ import 'package:path_provider/path_provider.dart';
 import 'IFileService.dart';
 
 class JsonFileService implements IFileService{
-  VoidCallback? onSalaryRateChanged;
-
   @override
   Future<T?> read<T>({String? filename, String? key}) async{
     final directory = await getApplicationDocumentsDirectory();
@@ -53,8 +51,6 @@ class JsonFileService implements IFileService{
 
     jsonMap[key] = data;
     await file.writeAsString(jsonEncode(jsonMap));
-
-    onSalaryRateChanged?.call();
 
     return true;
   }

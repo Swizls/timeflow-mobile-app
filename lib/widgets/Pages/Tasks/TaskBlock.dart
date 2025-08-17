@@ -7,15 +7,18 @@ import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/Task.dart';
 import 'package:flutter/material.dart';
 
+import '../../../Services/SalaryService.dart';
+
 class TaskBlock extends StatefulWidget {
+  TaskBlock({super.key, required this.tasks, required this.taskController, required this.salaryService})
+    : taskBlockDate = DateTime(tasks[0].taskStartTime.year, tasks[0].taskStartTime.month, tasks[0].taskStartTime.day, WORK_START_HOUR);
+
   static const int WORK_START_HOUR = 8;
 
   final List<TaskData> tasks;
   final TaskController taskController;
+  final SalaryService salaryService;
   final DateTime taskBlockDate;
-
-  TaskBlock({super.key, required this.tasks, required this.taskController})
-    : taskBlockDate = DateTime(tasks[0].taskStartTime.year, tasks[0].taskStartTime.month, tasks[0].taskStartTime.day, WORK_START_HOUR);
 
   @override
   State<TaskBlock> createState() => _TaskBlockState();
@@ -33,6 +36,7 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
     widget.taskController.onDeleteListeners.add(_onTaskDelete);
     widget.taskController.onTaskAdd.add(_onTaskAdd);
     widget.taskController.onEditListeners.add(_onTaskEdit);
+    widget.salaryService.salaryNotifier.addListener(() => setState(() {}));
   }
 
   @override
@@ -40,6 +44,7 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
     super.dispose();
     widget.taskController.onDeleteListeners.remove(_onTaskDelete);
     widget.taskController.onTaskAdd.remove(_onTaskAdd);
+    widget.salaryService.salaryNotifier.removeListener(() => setState(() {}));
   }
 
   @override
@@ -95,6 +100,8 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
   //WIDGETS
 
   Widget _blockHeader() {
+    final salary = widget.salaryService.calculateSalary(dayCountedHours);
+
     return Padding(
       padding: EdgeInsets.all(10),
       child: Column(
@@ -119,27 +126,7 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
                 children: [
                   Text("${dayCountedHours.toStringAsFixed(1)}hr"),
                   SizedBox(width: 10),
-                  FutureBuilder(
-                    future: ServiceLocator.get<JsonFileService>().read<double>(filename: 'settings.json', key: 'salary_rate'),
-                    builder: (context, snapshot){
-                      if(snapshot.connectionState == ConnectionState.waiting){
-                        return SizedBox(
-                          width: 200,
-                          height: 200,
-                          child: CircularProgressIndicator()
-                        );
-                      }
-                      if(snapshot.hasError){
-                        return Text("Salary not found");
-                      }
-
-                      var salaryRate = snapshot.data!;
-                      var hours = TaskHelper.calculateDayHours(widget.tasks);
-                      var salaryPerDay = hours * salaryRate;
-
-                      return Text("(${salaryPerDay.toStringAsFixed(2)} \u{20AC})");
-                    }
-                  ),
+                  Text("(${salary.toStringAsFixed(2)} \u{20AC})"),
                 ],
               ),
             ],

@@ -19,6 +19,9 @@ class SharedPreferencesService implements IFileService{
     if(key == null)
       return null;
 
+    if(!isKeyExists(key))
+      return null;
+
     return prefs.get(key) as T;
   }
 

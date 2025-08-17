@@ -1,6 +1,8 @@
 import 'package:fabro_timer/Controllers/TimerController.dart';
 import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/Services/FileServices/JsonFileService.dart';
 import 'package:fabro_timer/Services/FileServices/SharedPreferencesService.dart';
+import 'package:fabro_timer/Services/SalaryService.dart';
 import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/widgets/Pages/Authentication/AuthtenticationPage.dart';
 import 'package:fabro_timer/widgets/Pages/Statistics/StatisticPage.dart';
@@ -10,15 +12,12 @@ import 'package:flutter/material.dart';
 
 import 'Controllers/TaskController.dart';
 import 'Services/AuthenticationService.dart';
-import 'Services/FileServices/JsonFileService.dart';
 import 'Services/SynchronizationService.dart';
 
 class App extends StatefulWidget {
-  App({super.key, required this.configService, required this.salaryRate});
+  App({super.key, required this.salaryService});
 
-  final JsonFileService configService;
-
-  double salaryRate = 0;
+  final SalaryService salaryService;
 
   static const String title = 'FabroTimer';
   static const ColorScheme darkTheme = ColorScheme.dark(brightness: Brightness.dark);
@@ -32,17 +31,17 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   late AuthenticationPage authenticationPage;
 
+  double salaryRate = 0;
+
   @override
   void initState(){
     super.initState();
     authenticationPage = AuthenticationPage();
-    widget.configService.onSalaryRateChanged = updateState;
+    widget.salaryService.salaryNotifier.addListener(updateState);
+    salaryRate = widget.salaryService.salaryNotifier.value;
   }
 
-  Future<void> updateState() async {
-    final value = await widget.configService.read<double>(filename: 'settings.json', key: 'salary_rate');
-    widget.salaryRate = value ?? 0;
-  }
+  Future<void> updateState() async => salaryRate = widget.salaryService.salaryNotifier.value;
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +122,7 @@ class _AppState extends State<App> {
                                 borderSide: BorderSide(strokeAlign: 100)
                               ),
                             ),
-                            controller: TextEditingController(text: widget.salaryRate.toString()),
+                            controller: TextEditingController(text: salaryRate.toString()),
                             textAlign: TextAlign.center,
                             onChanged: (value) async{
                               if(value.isEmpty)
@@ -131,7 +130,7 @@ class _AppState extends State<App> {
 
                               value = value.replaceAll(",", ".");
 
-                              await widget.configService.write<double>(double.parse(value), filename: 'settings.json',key: 'salary_rate');
+                              widget.salaryService.change(double.parse(value));
                             },
                           ),
                         ),
@@ -176,7 +175,7 @@ class _AppState extends State<App> {
   Future<TabBarView> _buildBody() async {
     TextEditingController taskTextField = TextEditingController();
 
-    TaskController taskController = TaskController(TaskModel(), ServiceLocator.get<SynchronizationService>(), widget.configService);
+    TaskController taskController = TaskController(TaskModel(), ServiceLocator.get<SynchronizationService>(), ServiceLocator.get<JsonFileService>());
     TimerController timerController = TimerController(prefService: ServiceLocator.get<SharedPreferencesService>(), taskController: taskController, taskTextField: taskTextField);
 
     await timerController.initializeTimer();
@@ -184,7 +183,7 @@ class _AppState extends State<App> {
     return TabBarView(children: [
       TimerPage(timerController: timerController),
       TaskPage(taskController: taskController),
-      StatisticPage(taskController: taskController, configService: widget.configService)
+      StatisticPage(taskController: taskController, salaryService: widget.salaryService)
     ]
     );
   }

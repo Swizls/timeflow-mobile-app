@@ -1,5 +1,6 @@
 import 'package:fabro_timer/Models/TaskModel.dart';
 import 'package:fabro_timer/Services/AuthenticationService.dart';
+import 'package:fabro_timer/Services/SalaryService.dart';
 import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/Services/SynchronizationService.dart';
 import 'package:flutter/foundation.dart';
@@ -28,9 +29,7 @@ void main() async {
 
   await _createAndRegisterServices();
 
-  var salaryValue = await ServiceLocator.get<JsonFileService>().read<double>(filename: 'settings.json', key: 'salary_rate') ?? 0;
-
-  runApp(App(configService: ServiceLocator.get<JsonFileService>(), salaryRate: salaryValue,));
+  runApp(App(salaryService: ServiceLocator.get<SalaryService>()));
 
   if(ServiceLocator.get<AuthenticationService>().isAuthenticated)
     await ServiceLocator.get<SynchronizationService>().sync();
@@ -41,9 +40,13 @@ Future<void> _createAndRegisterServices() async{
   var authService = AuthenticationService(prefsService);
   var jsonFileService = JsonFileService();
   var syncService = SynchronizationService(TaskModel(), prefsService, jsonFileService);
+  var salaryService = SalaryService(jsonFileService);
+
+  await salaryService.init();
 
   ServiceLocator.register(prefsService);
   ServiceLocator.register(syncService);
   ServiceLocator.register(authService);
   ServiceLocator.register(jsonFileService);
+  ServiceLocator.register(salaryService);
 }
