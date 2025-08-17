@@ -64,7 +64,10 @@ class TaskController{
     }
 
     var deletedTaskIds = await _fileService.read<List<dynamic>>(filename: DELETED_TASKS_FILENAME, key: DELETED_TASKS_KEY) ?? [];
-    deletedTaskIds.add(taskUuid);
+
+    if(!deletedTaskIds.contains(taskUuid))
+      deletedTaskIds.add(taskUuid);
+
     await _fileService.write<List<dynamic>>(deletedTaskIds, filename: DELETED_TASKS_FILENAME, key: DELETED_TASKS_KEY);
 
     await _model.deleteTask(id);
