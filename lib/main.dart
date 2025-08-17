@@ -36,10 +36,10 @@ void main() async {
   ServiceLocator.register(authService);
   ServiceLocator.register(jsonFileService);
 
-  if(authService.isAuthenticated)
-    await syncService.sync();
-
   var salaryValue = await jsonFileService.read<double>(filename: 'settings.json', key: 'salary_rate') ?? 0;
 
   runApp(App(configService: jsonFileService, salaryRate: salaryValue,));
+
+  if(authService.isAuthenticated)
+    await syncService.sync();
 }
