@@ -58,6 +58,11 @@ class TaskController{
     TaskData task = await _model.getTask(id);
     String taskUuid = task.uuid ?? "";
 
+    taskWidgets.removeWhere((element) => element.task.id == id);
+    for (var callback in onDeleteListeners) {
+      callback.call(id);
+    }
+
     var deletedTaskIds = await _fileService.read<List<dynamic>>(filename: DELETED_TASKS_FILENAME, key: DELETED_TASKS_KEY) ?? [];
     deletedTaskIds.add(taskUuid);
     await _fileService.write<List<dynamic>>(deletedTaskIds, filename: DELETED_TASKS_FILENAME, key: DELETED_TASKS_KEY);
@@ -65,11 +70,6 @@ class TaskController{
     await _model.deleteTask(id);
 
     await _syncService.sync();
-
-    taskWidgets.removeWhere((element) => element.task.id == id);
-    for (var callback in onDeleteListeners) {
-      callback.call(id);
-    }
   }
 
   void editTask(TaskData editedTask) async{

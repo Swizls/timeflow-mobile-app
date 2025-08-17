@@ -180,6 +180,9 @@ class _StatisticPageState extends State<StatisticPage> {
   }
 
   void onSalaryRateChanged() {
+    if(!mounted)
+      return;
+
     setState(() {});
   }
 }

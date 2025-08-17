@@ -84,9 +84,7 @@ class _TaskWidgetState extends State<TaskWidget> {
         SlidableAction(
           flex: 1,
           backgroundColor: Colors.red,
-          onPressed: (context) {
-            _deleteTask();
-          },
+          onPressed: (context) => _deleteTask(),
           icon: Icons.delete,
           label: 'Delete',
         ),
