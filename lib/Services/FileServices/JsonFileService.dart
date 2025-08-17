@@ -30,10 +30,10 @@ class JsonFileService implements IFileService{
     }
 
     if(filename == null)
-      return false;
+      throw Exception("Required parameter for JsonFileService 'filename' is null");
 
     if(key == null)
-      return false;
+      throw Exception("Required parameter for JsonFileService 'key' is null");
 
     final directory = await getApplicationDocumentsDirectory();
     var file = File('${directory.path}/$filename');
