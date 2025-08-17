@@ -35,8 +35,6 @@ class _TaskWidgetState extends State<TaskWidget> {
 
   @override
   Widget build(BuildContext context) {
-    widget.taskController.onEditListeners.add(_onTaskEdit);
-
     return Slidable(
       startActionPane: _slideableDeleteButton(),
       endActionPane: _slideableEditButton(),
@@ -47,17 +45,7 @@ class _TaskWidgetState extends State<TaskWidget> {
   void _deleteTask() {
     widget.onDeleteCallback.call(widget.task.id!);
   }
-
-  void _onTaskEdit(int value) async{
-    if(value != widget.task.id) {
-      return;
-    }
-
-    widget.task = await widget.taskController.getTask(value);
-
-    setState(() {});
-  }
-
+  
   //WIDGETS
 
   Widget _taskContent() {
@@ -96,9 +84,7 @@ class _TaskWidgetState extends State<TaskWidget> {
         SlidableAction(
           flex: 1,
           backgroundColor: Colors.red,
-          onPressed: (context) {
-            _deleteTask();
-          },
+          onPressed: (context) => _deleteTask(),
           icon: Icons.delete,
           label: 'Delete',
         ),

@@ -1,18 +1,25 @@
+import 'dart:convert';
+
 import 'package:fabro_timer/Models/TaskModel.dart';
-import 'package:fabro_timer/Services/ServiceLocator.dart';
+import 'package:fabro_timer/Services/FileServices/IFileService.dart';
 import 'package:fabro_timer/Services/SynchronizationService.dart';
 import 'package:fabro_timer/widgets/Forms/FormInteractionStrategies/AddTaskStrategy.dart';
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 import '../DataModels/TaskDataModel.dart';
 import '../widgets/Forms/FormInteractionStrategies/EditTaskStrategy.dart';
 import '../widgets/Forms/TaskForm.dart';
 import '../widgets/Pages/Tasks/Task.dart';
 
 class TaskController{
-  TaskController(this._model, this._syncService);
+  TaskController(this._model, this._syncService, this._fileService);
+
+  static const String DELETED_TASKS_FILENAME = 'deletedTasksIds';
+  static const String DELETED_TASKS_KEY = 'deleted_task_ids';
 
   final TaskModel _model;
   final SynchronizationService _syncService;
+  final IFileService _fileService;
 
   List<VoidCallback> onTaskAdd = [];
   List<ValueChanged<int>> onDeleteListeners = [];
@@ -23,11 +30,11 @@ class TaskController{
     if(await _model.saveTask(data) == false)
       return;
 
-    _syncService.sync();
-
     for (var element in onTaskAdd) {
       element.call();
     }
+
+    await _syncService.sync();
   }
 
   Future<TaskData> getTask(int id) async {
@@ -47,12 +54,25 @@ class TaskController{
         && element.taskStartTime.year == date.year).toList();
   }
 
-  void deleteTask(int id) {
-    _model.deleteTask(id);
+  Future<void> deleteTask(int id) async {
+    TaskData task = await _model.getTask(id);
+    String taskUuid = task.uuid ?? "";
+
     taskWidgets.removeWhere((element) => element.task.id == id);
-    for (var calback in onDeleteListeners) {
-      calback.call(id);
+    for (var callback in onDeleteListeners) {
+      callback.call(id);
     }
+
+    var deletedTaskIds = await _fileService.read<List<dynamic>>(filename: DELETED_TASKS_FILENAME, key: DELETED_TASKS_KEY) ?? [];
+
+    if(!deletedTaskIds.contains(taskUuid))
+      deletedTaskIds.add(taskUuid);
+
+    await _fileService.write<List<dynamic>>(deletedTaskIds, filename: DELETED_TASKS_FILENAME, key: DELETED_TASKS_KEY);
+
+    await _model.deleteTask(id);
+
+    await _syncService.sync();
   }
 
   void editTask(TaskData editedTask) async{
@@ -60,11 +80,11 @@ class TaskController{
 
     await _model.editTask(editedTask);
 
-    ServiceLocator.get<SynchronizationService>().sync();
-
     for (var callback in onEditListeners) {
       callback.call(editedTask.id!);
     }
+
+    await _syncService.sync();
   }
 
   void showTaskEditDialog(BuildContext context, TaskData task){

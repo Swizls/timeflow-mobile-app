@@ -2,18 +2,23 @@ import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/DataModels/TaskDataModel.dart';
 import 'package:fabro_timer/Helpers/TaskHelper.dart';
 import 'package:fabro_timer/Helpers/TimeHelper.dart';
+import 'package:fabro_timer/Services/FileServices/JsonFileService.dart';
+import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/widgets/Pages/Tasks/Task.dart';
 import 'package:flutter/material.dart';
 
+import '../../../Services/SalaryService.dart';
+
 class TaskBlock extends StatefulWidget {
+  TaskBlock({super.key, required this.tasks, required this.taskController, required this.salaryService})
+    : taskBlockDate = DateTime(tasks[0].taskStartTime.year, tasks[0].taskStartTime.month, tasks[0].taskStartTime.day, WORK_START_HOUR);
+
   static const int WORK_START_HOUR = 8;
 
   final List<TaskData> tasks;
   final TaskController taskController;
+  final SalaryService salaryService;
   final DateTime taskBlockDate;
-
-  TaskBlock({super.key, required this.tasks, required this.taskController})
-    : taskBlockDate = DateTime(tasks[0].taskStartTime.year, tasks[0].taskStartTime.month, tasks[0].taskStartTime.day, WORK_START_HOUR);
 
   @override
   State<TaskBlock> createState() => _TaskBlockState();
@@ -25,17 +30,26 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
   double dayCountedHours = 0;
 
   @override
+  void initState() {
+    super.initState();
+
+    widget.taskController.onDeleteListeners.add(_onTaskDelete);
+    widget.taskController.onTaskAdd.add(_onTaskAdd);
+    widget.taskController.onEditListeners.add(_onTaskEdit);
+    widget.salaryService.salaryNotifier.addListener(() => setState(() {}));
+  }
+
+  @override
   void dispose() {
     super.dispose();
-    widget.taskController.onDeleteListeners.remove(onTaskDelete);
+    widget.taskController.onDeleteListeners.remove(_onTaskDelete);
+    widget.taskController.onTaskAdd.remove(_onTaskAdd);
+    widget.salaryService.salaryNotifier.removeListener(() => setState(() {}));
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-
-    widget.taskController.onDeleteListeners.add(onTaskDelete);
-    widget.taskController.onTaskAdd.add(onTaskAdd);
 
     dayCountedHours = TaskHelper.calculateDayHours(widget.tasks);
     return Padding(
@@ -61,14 +75,19 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
 
   //CALLBACKS
 
-  void onTaskAdd() async {
-    widget.tasks.addAll(await widget.taskController.getTasksByDate(widget.taskBlockDate));
+  void _onTaskAdd() async {
+    var tasks = await widget.taskController.getTasksByDate(widget.taskBlockDate);
+
+    var newTasks = tasks.where((task) => !widget.tasks.any((t) => t.id == task.id)).toList();
+
+    widget.tasks.addAll(newTasks);
+
     setState(() {
       dayCountedHours = TaskHelper.calculateDayHours(widget.tasks);
     });
   }
 
-  void onTaskDelete(int value) {
+  void _onTaskDelete(int value) {
     if (!widget.tasks.any((task) => task.id == value))
       return;
 
@@ -81,6 +100,8 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
   //WIDGETS
 
   Widget _blockHeader() {
+    final salary = widget.salaryService.calculateSalary(dayCountedHours);
+
     return Padding(
       padding: EdgeInsets.all(10),
       child: Column(
@@ -105,25 +126,7 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
                 children: [
                   Text("${dayCountedHours.toStringAsFixed(1)}hr"),
                   SizedBox(width: 10),
-                  FutureBuilder(
-                    future: TaskHelper.calculateSalary(TaskHelper.calculateDayHours(widget.tasks)),
-                    builder: (context, snapshot){
-                      if(snapshot.connectionState == ConnectionState.waiting){
-                        return SizedBox(
-                          width: 200,
-                          height: 200,
-                          child: CircularProgressIndicator()
-                        );
-                      }
-                      if(snapshot.hasError){
-                        return Text("Salary not found");
-                      }
-
-                      var data = snapshot.data!;
-
-                      return Text("(${data.toStringAsFixed(2)} \u{20AC})");
-                    }
-                  ),
+                  Text("(${salary.toStringAsFixed(2)} \u{20AC})"),
                 ],
               ),
             ],
@@ -145,5 +148,11 @@ class _TaskBlockState extends State<TaskBlock> with AutomaticKeepAliveClientMixi
     }
 
     return SingleChildScrollView(child: Column(children: widgets));
+  }
+
+  void _onTaskEdit(int value) {
+    setState(() {
+
+    });
   }
 }

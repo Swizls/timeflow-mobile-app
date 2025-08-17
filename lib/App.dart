@@ -1,4 +1,8 @@
+import 'package:fabro_timer/Controllers/TimerController.dart';
 import 'package:fabro_timer/Models/TaskModel.dart';
+import 'package:fabro_timer/Services/FileServices/JsonFileService.dart';
+import 'package:fabro_timer/Services/FileServices/SharedPreferencesService.dart';
+import 'package:fabro_timer/Services/SalaryService.dart';
 import 'package:fabro_timer/Services/ServiceLocator.dart';
 import 'package:fabro_timer/widgets/Pages/Authentication/AuthtenticationPage.dart';
 import 'package:fabro_timer/widgets/Pages/Statistics/StatisticPage.dart';
@@ -8,13 +12,12 @@ import 'package:flutter/material.dart';
 
 import 'Controllers/TaskController.dart';
 import 'Services/AuthenticationService.dart';
-import 'Services/ConfigService.dart';
 import 'Services/SynchronizationService.dart';
 
 class App extends StatefulWidget {
-  App({super.key, required this.configService});
+  App({super.key, required this.salaryService});
 
-  final ConfigService configService;
+  final SalaryService salaryService;
 
   static const String title = 'FabroTimer';
   static const ColorScheme darkTheme = ColorScheme.dark(brightness: Brightness.dark);
@@ -28,43 +31,53 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   late AuthenticationPage authenticationPage;
 
-  late double salary;
+  double salaryRate = 0;
 
   @override
-  void initState() {
+  void initState(){
     super.initState();
     authenticationPage = AuthenticationPage();
-    widget.configService.onSalaryRateChanged = updateState;
-    salary = widget.configService.salaryRate;
+    widget.salaryService.salaryNotifier.addListener(updateState);
+    salaryRate = widget.salaryService.salaryNotifier.value;
   }
 
-  Future<void> updateState() async {
-    salary = await ConfigService.getSalaryRate();
-  }
+  Future<void> updateState() async => salaryRate = widget.salaryService.salaryNotifier.value;
 
   @override
   Widget build(BuildContext context) {
+    FutureBuilder homeFutureBuilder = FutureBuilder(
+        future: _buildMainHome(),
+        builder: (context, snapshot){
+          if(snapshot.hasData){
+            return snapshot.data as DefaultTabController;
+          }
+          else{
+            return Container();
+          }
+        }
+    );
+
     return MaterialApp(
       initialRoute: '/',
       routes: {
-        "/home": (context) => _buildMainHome(),
+        "/home": (context) => homeFutureBuilder,
         "/auth": (context) => authenticationPage,
       },
       color: Colors.black12,
       theme: ThemeData(colorScheme: App.selectedTheme),
-      home: ServiceLocator.get<AuthenticationService>().isAuthenticated ? _buildMainHome() : authenticationPage,
+      home: ServiceLocator.get<AuthenticationService>().isAuthenticated ? homeFutureBuilder : authenticationPage,
       debugShowCheckedModeBanner: false,
     );
   }
 
-  DefaultTabController _buildMainHome() {
+  Future<DefaultTabController> _buildMainHome() async {
     return DefaultTabController(
     length: 3,
     child: Scaffold(
       resizeToAvoidBottomInset: true,
       drawer: _buildDrawer(),
       appBar: _buildAppBar(),
-      body: _buildBody(),
+      body: await _buildBody(),
       bottomNavigationBar: _buildTapBar(),
     ),
   );
@@ -109,7 +122,7 @@ class _AppState extends State<App> {
                                 borderSide: BorderSide(strokeAlign: 100)
                               ),
                             ),
-                            controller: TextEditingController(text: salary.toString()),
+                            controller: TextEditingController(text: salaryRate.toString()),
                             textAlign: TextAlign.center,
                             onChanged: (value) async{
                               if(value.isEmpty)
@@ -117,7 +130,7 @@ class _AppState extends State<App> {
 
                               value = value.replaceAll(",", ".");
 
-                              await widget.configService.setSalaryRate(double.parse(value));
+                              widget.salaryService.change(double.parse(value));
                             },
                           ),
                         ),
@@ -159,13 +172,18 @@ class _AppState extends State<App> {
   }
 
   //WIDGETS
-  TabBarView _buildBody() {
-    TaskController controller = TaskController(TaskModel(), ServiceLocator.get<SynchronizationService>());
+  Future<TabBarView> _buildBody() async {
+    TextEditingController taskTextField = TextEditingController();
+
+    TaskController taskController = TaskController(TaskModel(), ServiceLocator.get<SynchronizationService>(), ServiceLocator.get<JsonFileService>());
+    TimerController timerController = TimerController(prefService: ServiceLocator.get<SharedPreferencesService>(), taskController: taskController, taskTextField: taskTextField);
+
+    await timerController.initializeTimer();
 
     return TabBarView(children: [
-      TimerPage(),
-      TaskPage(taskController: controller),
-      StatisticPage(taskController: controller, configService: widget.configService)
+      TimerPage(timerController: timerController),
+      TaskPage(taskController: taskController),
+      StatisticPage(taskController: taskController, salaryService: widget.salaryService)
     ]
     );
   }

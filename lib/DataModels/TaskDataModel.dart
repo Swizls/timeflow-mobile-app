@@ -41,7 +41,7 @@ class TaskData{
       description: value['description'] as String,
       taskStartTime: DateTime.fromMillisecondsSinceEpoch(value['taskStartTime'] as int),
       taskEndTime: DateTime.fromMillisecondsSinceEpoch(value['taskEndTime'] as int),
-      isSynced: value['isSynced'] as bool,
+      isSynced: value['isSynced'] == 1 ? true : false,
     );
   }
 }

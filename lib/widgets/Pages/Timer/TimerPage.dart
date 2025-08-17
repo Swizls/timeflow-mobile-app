@@ -2,28 +2,20 @@ import 'package:fabro_timer/Controllers/TaskController.dart';
 import 'package:fabro_timer/Controllers/TimerController.dart';
 import 'package:fabro_timer/Models/TaskModel.dart';
 import 'package:flutter/material.dart';
+import '../../../Services/FileServices/SharedPreferencesService.dart';
 import '../../../Services/ServiceLocator.dart';
-import '../../../Services/SharedPreferencesService.dart';
-import '../../../Services/SynchronizationService.dart';
 import 'TaskInput.dart';
 import 'TimerWidget.dart';
 
 class TimerPage extends StatelessWidget {
-  const TimerPage({super.key});
+  const TimerPage({super.key, required this.timerController,});
+
+  final TimerController timerController;
 
   @override
   Widget build(BuildContext context) {
-    var textEditingController = TextEditingController();
-
-    var controller = TimerController(
-        prefService: ServiceLocator.get<SharedPreferencesService>(),
-        taskController: TaskController(TaskModel(), ServiceLocator.get<SynchronizationService>()),
-        taskTextField: textEditingController
-    );
-    controller.initializeTimer();
-
-    var taskInputWidget = TaskInput(textEditingController: textEditingController, timerController: controller, onPressCallback: controller.onTimerButtonPress);
-    var timerWidget = TimerWidget(controller: controller);
+    var taskInputWidget = TaskInput(textEditingController: timerController.taskTextField, timerController: timerController, onPressCallback: timerController.onTimerButtonPress);
+    var timerWidget = TimerWidget(controller: timerController);
 
     return Container(
         alignment: Alignment.center,

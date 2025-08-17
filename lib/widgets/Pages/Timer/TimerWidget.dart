@@ -1,4 +1,5 @@
 import 'package:fabro_timer/Controllers/TimerController.dart';
+import 'package:fabro_timer/Helpers/TimeHelper.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -31,7 +32,7 @@ class _TimerWidgetState extends State<TimerWidget>{
   }
 
   void onTimerStart(){
-    startAtText = 'Started at: ${widget.controller.countTimeStart?.hour}:${widget.controller.countTimeStart?.minute}';
+    startAtText = 'Started at: ${TimeHelper.dayTimeToString(widget.controller.countTimeStart!)}';
   }
 
   void onTimeEnd(){
@@ -52,7 +53,7 @@ class _TimerWidgetState extends State<TimerWidget>{
   @override
   Widget build(BuildContext context) {
     if(widget.controller.isTimerStarted){
-      startAtText = 'Started at: ${widget.controller.countTimeStart?.hour}:${widget.controller.countTimeStart?.minute}';
+      startAtText = 'Started at: ${TimeHelper.dayTimeToString(widget.controller.countTimeStart!)}';
       _seconds = widget.controller.difference.inSeconds % 60;
       _minutes = widget.controller.difference.inMinutes % 60;
       _hours = widget.controller.difference.inHours;

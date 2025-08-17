@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'package:fabro_timer/Globals.dart';
 import 'package:fabro_timer/Services/ServiceLocator.dart';
-import 'package:fabro_timer/Services/SharedPreferencesService.dart';
 import 'package:http/http.dart' as http;
+
+import 'FileServices/SharedPreferencesService.dart';
 
 class AuthenticationService implements IService{
   AuthenticationService(this.prefsService){
@@ -32,7 +33,7 @@ class AuthenticationService implements IService{
     if(response.statusCode == 200){
       _isAuthenticated = true;
       String employeeID = jsonDecode(response.body)['id'];
-      prefsService.setValueByKey<String>(EMPLOYEE_ID_KEY, employeeID);
+      prefsService.write<String>(employeeID, key: EMPLOYEE_ID_KEY);
     }
 
     return isAuthenticated;

@@ -5,6 +5,8 @@ import 'package:fabro_timer/widgets/Pages/Tasks/TaskContainer.dart';
 import 'package:flutter/material.dart';
 
 import '../../../DataModels/TaskDataModel.dart';
+import '../../../Services/SalaryService.dart';
+import '../../../Services/ServiceLocator.dart';
 
 class TaskPage extends StatefulWidget{
   final TaskController taskController;
@@ -82,7 +84,7 @@ class _TaskPageState extends State<TaskPage> with AutomaticKeepAliveClientMixin 
   List<TaskBlock> _createTaskBlocks(Map<DateTime, List<TaskData>> groupedTasks, BuildContext context) {
     return [
       for (final date in groupedTasks.keys.toList())
-        TaskBlock(tasks: groupedTasks[date]!, taskController:  widget.taskController),
+        TaskBlock(tasks: groupedTasks[date]!, taskController:  widget.taskController, salaryService:  ServiceLocator.get<SalaryService>()),
     ];
   }
 }
